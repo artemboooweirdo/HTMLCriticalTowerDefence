@@ -10,13 +10,13 @@ export default class Enemy {
 
     // Map and set the position to the map start
     this.map = map;
-    this.targetIndex = 0;
+    this.targetIndex = 0; // of the pathcoords
     this.targetLocationOld = map.start;
     this.targetLocation = map.pathCoords[this.targetIndex];
     this.finish = map.finish;
     this.xPos = map.start.x;
     this.yPos = map.start.y;
-    
+
     // Overshoot in the map (genuine pain)
     this.overshoot = 0;
     this.distanceRemaining = 0;
@@ -27,7 +27,7 @@ export default class Enemy {
     // Deploy times (do later when making the actual game)
     this.round = deploy[0];
     this.sendTime = deploy[1];
-    
+
     // Health, speed, type, and UUID for all of the enemies
     this.health = template.health;
     this.speed = template.speed;
@@ -45,8 +45,13 @@ export default class Enemy {
 
   }
 
+  setPath(map) {
+    this.map = map;
+    this.targetIndex = 0; // of pathCoords
+
+  }
   // 100 lines of code to NOT review :D
-  
+
   calcMovement(deltaTime) {
 
     // OVERSHOOT DETECTION THIS SHOULD WORK
@@ -150,7 +155,7 @@ export default class Enemy {
   }
 
 
-  
+
   checkTarget() {
     if (this.xPos == this.targetLocation.x && this.yPos == this.targetLocation.y) {
       if (this.targetIndex >= this.map.pathCoords.length) {
@@ -159,26 +164,26 @@ export default class Enemy {
       if (this.targetIndex == this.map.pathCoords.length - 1) {
         this.targetLocation = this.map.finish;
         this.targetIndex = this.map.pathCoords.length;
-    } else {
-      this.targetIndex++;
-      this.targetLocation = this.map.pathCoords[this.targetIndex];
+      } else {
+        this.targetIndex++;
+        this.targetLocation = this.map.pathCoords[this.targetIndex];
+      }
     }
   }
-  }
 
 
 
 
-// 
-// 
-// 
-// MISC METHODS THERE
-//          ||
-//          ||
-//          \/
-//
-// 
-// 
+  // 
+  // 
+  // 
+  // MISC METHODS THERE
+  //          ||
+  //          ||
+  //          \/
+  //
+  // 
+  // 
 
 
   damage(damage) {

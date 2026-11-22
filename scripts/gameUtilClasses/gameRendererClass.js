@@ -3,7 +3,10 @@ export default class GameRenderer {
         this.canvas = canvas;
         this.ctx = canvas.getContext("2d");
         this.bgImg = bgImg;
+        this.
     }
+
+    // Clears the canvas
     clear() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }

@@ -5,23 +5,40 @@ dummySprite.src = "./assets/images/sprites/dummy.png";
 import Enemy from "./enemyClass.js";
 import Projectile from "./projectileClass.js";
 import projectileTemplates from "./projectileTemplates.js";
-import GameRenderer from "./gameRendererClass.js";
-import WaveManager from "./waveManagerClass.js";
+import GameRenderer from "./gameUtilClasses/gameRendererClass.js";
+import WaveManager from "./gameUtilClasses/waveManagerClass.js";
 
 let idCounter = 0;
 
 // IMPLEMENT THIS
 export default class Game {
-  constructor(canvas, map, backgroundImage, equippedTowers, equippedPerks) {
+  constructor(gameCanvas, bgCanvas, staticCanvas, hudCanvas, map, backgroundImage, equippedTowers, equippedPerks) {
     // This renderer replaces the drawing functions in this class.
     // It is used to draw the game in the class rather than in the game class
 
-    this.renderer = new GameRenderer(canvas, backgroundImage);
-
+    this.renderer = new GameRenderer(gameCanvas, backgroundImage);
     this.bgImage = backgroundImage;
-    this.canvas = canvas;
-    this.ctx = canvas.getContext("2d");
+
+
+    // Initializing all of the canvases
+    this.gameCanvas = gameCanvas;
+    this.ctx = gameCanvas.getContext("2d");
+    this.bgCanvas = bgCanvas;
+    this.bgCtx = bgCanvas.getContext("2d");
+    this.staticCanvas = staticCanvas;
+    this.staticCtx = staticCanvas.getContext("2d");
+    this.hudCanvas = hudCanvas;
+    this.hudCtx = hudCanvas.getContext("2d");
+
     this.map = map;
+
+    // Ok, Brainstorm, what should the wave manager be able to do in the game class?
+
+    // 1. Queue the enemies
+
+    // 2. also let the wave manager start new rounds
+
+    // 3. Should it record time left in the wave? maybe
 
     // this.waves = new WaveManager(map.waveData);
     this.round = 0;
@@ -40,6 +57,7 @@ export default class Game {
 
     this.lastTime = null;
     this.deltaTime = null;
+    this.gameComplete = false;
 
 
     this.cursorPos = { x: 0, y: 0 };
@@ -59,15 +77,31 @@ export default class Game {
 
     this.towerMenu = null;
 
-    this.gameState = "playing";
+    this.gameState = "loading";
 
-    this.restrictedAreas = [];
+    this.restrictedAreas = [...map.obstacles];
+
     this.showRestrictedAreas = false;
 
     this.equippedTowers = equippedTowers;
     this.equippedPerks = equippedPerks;
 
   }
+
+  updateBg() {
+    this.bgCtx.setTransform(1, 0, 0, 1, 0, 0);
+    this.bgCtx.clearRect(0, 0, this.bgCanvas.width, this.gameCanvas.height);
+    this.bgCtx.scale(this.zoom, this.zoom);
+    this.bgCtx.drawImage(this.bgImage, 0, 0, this.bgImage.width, this.bgImage.height)
+  }
+  updateHUD() {
+    this.hudCtx.setTransform(1, 0, 0, 1, 0, 0);
+    this.hudCtx.clearRect(0, 0, this.hudCanvas.width, this.hudCanvas.height);
+    for (let i = 1; i < 6; i++) {
+
+    }
+  }
+
   update(timestamp) {
     // Calculate deltaTime for the game
     // and set up for next deltaTime calculation
@@ -94,7 +128,10 @@ export default class Game {
     const timer = this.roundTimes[this.round];
     // If the timer dosent exist, all the waves are over.
     if (!timer) {
-      console.log("All waves complete");
+      if (!this.gameComplete) {
+        this.gameComplete = true;
+        console.log("All waves complete");
+      }
       return;
     }
     // Update the timer and check if the round is over
@@ -108,11 +145,12 @@ export default class Game {
         this.spawnEnemiesForRound(this.round);
         this.roundTimes[this.round].start();
       } else {
+        this.gameComplete = true;
         console.log("All waves complete");
       }
     }
 
-    
+
     //Handles Enemy Damage (Attacks later)
     this.towers.forEach((tower) => {
       const attackableEnemies = this.currentEnemies.filter((enemy) =>
@@ -208,7 +246,7 @@ export default class Game {
   // Clears canvas
   clearCanvas() {
     this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.ctx.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
 
     this.ctx.scale(this.zoom, this.zoom);
   }
@@ -277,7 +315,7 @@ export default class Game {
         this.cursorPos.x,
         this.cursorPos.y,
         this.selectedTower.range +
-          (this.selectedTower.range * this.selectedTower.rangeBuff) / 100,
+        (this.selectedTower.range * this.selectedTower.rangeBuff) / 100,
         0,
         2 * Math.PI,
       );
@@ -381,7 +419,7 @@ export default class Game {
   drawEquippedTowers() {
     this.ctx.fillStyle = "#000000";
     for (let i = 0; i < 6; i++) {
-      this.ctx.roundRect(10 + (i * 60), 660, 50, 50, 5);
+      this.ctx.roundRect(10 + (i * 55), 660, 50, 50, 5);
       this.ctx.fill();
     }
     // Draw the equipped towers
@@ -449,6 +487,7 @@ export default class Game {
 
   }
 
+  // Queues enemies for the specific round
   queueEnemies(enemies) {
     this.queuedEnemies.push(...enemies.enemies);
     this.roundTimes.push(...enemies.roundTimes);

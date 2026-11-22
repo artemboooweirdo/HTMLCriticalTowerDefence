@@ -35,10 +35,8 @@ loadCustomFont();
 
 // spawnButton and the spawnInput dorpdown menu (I realized i misspelled dropdown)
 // All of the DOM elements that i am using
-const menuContainer = document.getElementById("menuContainer");
 const glowSelector = document.getElementById("glowSelector");
 
-const towerButton = document.getElementById("placeTower");
 const gameContainer = document.getElementById("gameContainer");
 
 const gameCanvas = document.getElementById("gameCanvas");
@@ -54,6 +52,9 @@ const equipmentButton = document.getElementById("equipmentButton");
 const equipmentMenuContainer = document.getElementById("equipmentMenuContainer");
 const equipmentCloseButton = document.getElementById("equipmentCloseButton");
 
+// Switch this to the equip button later
+const towerButtons = document.getElementsByClassName(".towerItem")
+
 
 // Test for fitting text into tower thingys
 function fitTextToContainer(textElement) {
@@ -66,7 +67,7 @@ function fitTextToContainer(textElement) {
 const equippedTowerTexts = document.querySelectorAll(".equippedTower div");
 equippedTowerTexts.forEach((text) => {
   fitTextToContainer(text);
-  }
+}
 );
 
 
@@ -86,14 +87,21 @@ function unhidert(menu) {
 }
 
 // Rounds and other misc
+// Code towers in rn
 const equippedTowers = []; // Array to hold equipped towers
 const equippedPerks = []; // Array to hold equipped perks
 let currentGame = null;
 let currentMenu = "main"; // Possible values: "main", "towers", "perks", "settings"
 const canvas = gameCanvas;
-// Main Game Loop
+
+
+// Main Game Loop (VERY IMPORTANT)
+
 function gameLoop(timestamp) {
 
+
+  // Updates the game values
+  // Update is not causing the low framerate
   currentGame.update(timestamp);
 
   // Check if the game is over (basehp <= 0)
@@ -104,8 +112,14 @@ function gameLoop(timestamp) {
     location.reload();
     return; // Stop the game loop if the game is over
   }
-  
+
+  // Draws all of the elements of the screen
+
+  // Something in here is throttleing
+  // but what...
+  // 
   currentGame.draw();
+
   // Request next frame (approx. 60 FPS)
   requestAnimationFrame(gameLoop);
 }
@@ -118,7 +132,7 @@ window.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => {
     loadingScreen.hidden = true;
     loadingScreen.setAttribute('inert', '');
-  }, 1000); // Adjust the delay as needed
+  }, 900); // Adjust the delay as needed
 });
 
 
@@ -146,7 +160,7 @@ canvas.addEventListener("click", (e) => {
   currentGame.placingTowerEnd();
 });
 // Key listener for the game W A S and D for movement and - + for zoom
-document.addEventListener("keydown" , (e) => {
+document.addEventListener("keydown", (e) => {
   if (!currentGame) return;
   if (e.key == "w") currentGame.dyOffset = 1;
   if (e.key == "s") currentGame.dyOffset = -1;
@@ -154,7 +168,7 @@ document.addEventListener("keydown" , (e) => {
   if (e.key == "d") currentGame.dxOffset = -1;
   if (e.key == "-") {
     if (currentGame.zoom > 0.5) {
-      currentGame.zoom =  Math.round((currentGame.zoom - 0.1) * 10) / 10; // Round to one decimal place
+      currentGame.zoom = Math.round((currentGame.zoom - 0.1) * 10) / 10; // Round to one decimal place
     } else {
       currentGame.zoom = 0.5;
     }
@@ -163,7 +177,7 @@ document.addEventListener("keydown" , (e) => {
   };
   if (e.key == "=") {
     if (currentGame.zoom < 2) {
-      currentGame.zoom =  Math.round((currentGame.zoom + 0.1) * 10) / 10; // Round to one decimal place
+      currentGame.zoom = Math.round((currentGame.zoom + 0.1) * 10) / 10; // Round to one decimal place
     } else {
       currentGame.zoom = 2;
     }
@@ -187,7 +201,8 @@ glowSelector.addEventListener("change", (e) => {
     return;
   } else {
     currentGame.glow = e.target.value;
-}});
+  }
+});
 
 // Event listeners for menu stuffs
 mapButtons.forEach(button => {
@@ -204,9 +219,8 @@ mapButtons.forEach(button => {
       hidert(mapMenuContainer);
       hidert(playerInfoContainer);
       hidert(sideContainer);
-      unhidert(towerButton);
       unhidert(gameContainer);
-      currentGame = new Game(document.getElementById("gameCanvas"), maps[mapId], bgImage, ["blaster"], ["crimsomCatseyeRipoff"]);
+      currentGame = new Game(document.getElementById("gameCanvas"), maps[mapId], bgImage, ["blaster"], ["crimsonCatseyeRipoff"]);
       if (mapId !== "cemeterySeason") {
         currentGame.queueEnemies(enemyLayouts.normalEnemies);
       } else {
@@ -214,7 +228,7 @@ mapButtons.forEach(button => {
       }
       currentGame.spawnEnemiesForRound(0);
       currentGame.roundTimes[0].start();
-      requestAnimationFrame(gameLoop);  
+      requestAnimationFrame(gameLoop);
     };
   });
 });
@@ -252,3 +266,9 @@ equipmentButton.addEventListener("click", () => {
 equipmentCloseButton.addEventListener("click", () => {
   hidert(equipmentMenuContainer);
 });
+
+towerButtons.forEach((towerButton) => {
+  towerButton.addEventListener("click", () => {
+
+  });
+})

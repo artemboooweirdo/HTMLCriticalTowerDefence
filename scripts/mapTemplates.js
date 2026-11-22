@@ -6,24 +6,24 @@ const grasslandMap = {
     // this is to stop ppl from placing towers on the path
     pathWidth: 70,
     obstacles: [
-      {
-        x: 520,
-        y: 240,
-        width: 170,
-        height: 130,
-      },
-      {
-        x: 250,
-        y: 450,
-        width: 100,
-        height: 100,
-      },
-      {
-        x: 880,
-        y: 440,
-        width: 100,
-        height: 100,
-      },
+        {
+            x: 520,
+            y: 240,
+            width: 170,
+            height: 130,
+        },
+        {
+            x: 250,
+            y: 450,
+            width: 100,
+            height: 100,
+        },
+        {
+            x: 880,
+            y: 440,
+            width: 100,
+            height: 100,
+        },
     ],
 
     pathType: "single",
@@ -75,6 +75,22 @@ const grasslandMap = {
         y: 0,
     },
 };
+
+// These are the options for difficulties that will be presented to the user when starting a game
+const defualtOptions = {
+    normalMode: {
+        mode: "Normal",
+        waves: 25,
+    },
+    hardMode: {
+        mode: "Hard",
+        waves: 30,
+    },
+    insaneMode: {
+        mode: "Insane",
+        waves: 40,
+    }
+}
 
 const maps = {
     grassland: grasslandMap,
