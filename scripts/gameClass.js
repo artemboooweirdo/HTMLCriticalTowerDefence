@@ -98,7 +98,7 @@ export default class Game {
     this.hudCtx.setTransform(1, 0, 0, 1, 0, 0);
     this.hudCtx.clearRect(0, 0, this.hudCanvas.width, this.hudCanvas.height);
     for (let i = 1; i < 6; i++) {
-
+      this.hudCtx.roundRect(10 + 50 * i, 660,)
     }
   }
 
