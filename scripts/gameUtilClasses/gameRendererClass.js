@@ -1,29 +1,43 @@
 export default class GameRenderer {
-    constructor(canvas, bgImg) {
-        this.canvas = canvas;
-        this.ctx = canvas.getContext("2d");
+    constructor(updatingCanvas, bgCanvas, staticCanvas, hudCanvas, bgImg) {
+
+        // The updating canvas is the canvas that shows enemies and projectiles
+        this.updatingCanvas = updatingCanvas;
+        this.ctx = updatingCanvas.getContext("2d");
+
+        // The bg canvas updates the bg
         this.bgImg = bgImg;
-        this.
+        this.bgCanvas = bgCanvas;
+        this.bgCtx = bgCanvas.getContext("2d");
+
+        // the static canvas
+        this.staticCanvas = staticCanvas;
+        this.staticCtx = staticCanvas.getContext("2d");
+
+        // HUD canvas
+        this.hudCanvas = hudCanvas;
+        this.hudCtx = hudCanvas.getContext("2d");
     }
 
-    // Clears the canvas
+    // Clears the updating canvas
     clear() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    }
-    drawBackground() {
-        this.ctx.drawImage(this.bgImg, 0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.clearRect(0, 0, this.updatingCanvas.width, this.updatingCanvas.height);
     }
 
-    drawRestrictedAreas(restrictedAreas, zoom, offsetX, offsetY) {
-        restrictedAreas.forEach((area) => {
-            this.ctx.fillStyle = "rgba(255, 0, 0, 0.3)";
-            this.ctx.fillRect(
-                area.x * zoom + offsetX,
-                area.y * zoom + offsetY,
-                area.width * zoom,
-                area.height * zoom
-            );
-        });
+    updateBg(restrictedAreas, showRestrictedAreas, zoom, offsetX, offsetY) {
+        this.bgCtx.clearRect(0, 0, this.bgCanvas.width, this.bgCanvas.height);
+        this.bgCtx.drawImage(this.bgImg, 0, 0, this.bgCanvas.width, this.bgCanvas.height);
+        if (showRestrictedAreas) {
+            restrictedAreas.forEach((area) => {
+                this.bgCtx.fillStyle = "rgba(255, 0, 0, 0.3)";
+                this.bgCtx.fillRect(
+                    area.x * zoom + offsetX,
+                    area.y * zoom + offsetY,
+                    area.width * zoom,
+                    area.height * zoom
+                );
+            });
+        }
     }
 
     drawTowers(towers, zoom, offsetX, offsetY) {

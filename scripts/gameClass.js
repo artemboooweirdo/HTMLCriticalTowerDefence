@@ -16,20 +16,25 @@ export default class Game {
     // This renderer replaces the drawing functions in this class.
     // It is used to draw the game in the class rather than in the game class
 
-    this.renderer = new GameRenderer(gameCanvas, backgroundImage);
+    this.renderer = new GameRenderer(gameCanvas, bgCanvas, staticCanvas, hudCanvas, backgroundImage);
     this.bgImage = backgroundImage;
 
 
     // Initializing all of the canvases
+    // The game canvas (updates a lot)
     this.gameCanvas = gameCanvas;
     this.ctx = gameCanvas.getContext("2d");
+    // Bg canvas (only update on zoom or offset change)
     this.bgCanvas = bgCanvas;
     this.bgCtx = bgCanvas.getContext("2d");
+    //  Semi static canvas (updates when towers are placed or their animations are updated)
     this.staticCanvas = staticCanvas;
     this.staticCtx = staticCanvas.getContext("2d");
+    // HUD canvas (updates on changes to the HUD like when a user selects a tower)
     this.hudCanvas = hudCanvas;
     this.hudCtx = hudCanvas.getContext("2d");
 
+    
     this.map = map;
 
     // Ok, Brainstorm, what should the wave manager be able to do in the game class?
