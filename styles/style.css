@@ -48,7 +48,7 @@ body {
   grid-column: 1 / 2;
   grid-row: 1 / -1;
   border: 5px solid #00000069;
-  background-color: antiquewhite;
+  background-color: #00000000;
   width: 80vw;
   height: 100vh;
   margin: 0;
@@ -57,13 +57,9 @@ body {
   display: block;
 }
 
-#bgCanvas {
-  background-color: lightcoral;
-}
 
-#gameCanvas {
-  background-color: lightyellow;
-}
+
+
 
 #gameContainer {
   margin: 0;

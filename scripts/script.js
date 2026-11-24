@@ -9,6 +9,8 @@ import Tower from "./towerClass.js";
 import towerTemplates from "./towerTemplates.js";
 // import waveTimer from "./waveTimerClass.js";
 import Game from "./gameClass.js";
+
+import Blaster from "./towerClasses/blasterClass.js";
 // Load the UI font. It is called UIFont
 
 async function loadCustomFont() {
@@ -39,7 +41,8 @@ const glowSelector = document.getElementById("glowSelector");
 
 const gameContainer = document.getElementById("gameContainer");
 
-const gameCanvas = document.getElementById("gameCanvas");
+const enemyCanvas = document.getElementById("enemyCanvas");
+const hudCanvas = document.getElementById("hudCanvas");
 const loadingScreen = document.getElementById("loadingScreen");
 const loadingText = document.getElementById("loadingText");
 const mapButtons = document.querySelectorAll(".map");
@@ -53,7 +56,6 @@ const equipmentMenuContainer = document.getElementById(
     "equipmentMenuContainer",
 );
 const equipmentCloseButton = document.getElementById("equipmentCloseButton");
-
 
 // Test for fitting text into tower thingys
 function fitTextToContainer(textElement) {
@@ -85,11 +87,18 @@ function unhidert(menu) {
 
 // Rounds and other misc
 // Code towers in rn
-const equippedTowers = []; // Array to hold equipped towers
+const equippedTowers = {
+    0: null,
+    1: null,
+    2: null,
+    3: null,
+    4: null,
+    5: null,
+}; // Array to hold equipped towers
 const equippedPerks = []; // Array to hold equipped perks
 let currentGame = null;
 let currentMenu = "main"; // Possible values: "main", "towers", "perks", "settings"
-const canvas = gameCanvas;
+const canvas = hudCanvas; // The topmost canvas receives HUD, slot, and map clicks
 
 // Main Game Loop (VERY IMPORTANT)
 
@@ -98,21 +107,23 @@ function gameLoop(timestamp) {
     // Update is not causing the low framerate
     currentGame.update(timestamp);
 
+    currentGame.draw();
+    if (currentGame.dyOffset !== 0 || currentGame.dxOffset !== 0) {
+        currentGame.drawAll();
+    }
+
     // Check if the game is over (basehp <= 0)
     if (currentGame.baseHp <= 0) {
         currentGame.baseHp = 0;
-        currentGame.draw(); // Draw the final state of the game before reloading
+        currentGame.drawAll(); // Draw the final state of the game before reloading
         window.alert("Game Over! You ran out of HP. The page will now reload.");
         location.reload();
         return; // Stop the game loop if the game is over
     }
 
-    // Draws all of the elements of the screen
-
     // Something in here is throttleing
     // but what...
     //
-    currentGame.draw();
 
     // Request next frame (approx. 60 FPS)
     requestAnimationFrame(gameLoop);
@@ -146,13 +157,6 @@ canvas.addEventListener("mousemove", (e) => {
         Math.round((cssY / rect.height) * canvas.height) / currentGame.zoom;
 });
 
-canvas.addEventListener("click", (e) => {
-    if (!currentGame) {
-        console.log("Game not started. Click 'Start Game' first.");
-        return;
-    }
-    currentGame.placingTowerEnd();
-});
 // Key listener for the game W A S and D for movement and - + for zoom
 document.addEventListener("keydown", (e) => {
     if (!currentGame) return;
@@ -179,6 +183,7 @@ document.addEventListener("keydown", (e) => {
         currentGame.alertAlpha = 1;
     }
     console.log(e.key);
+    currentGame.drawAll();
 });
 
 document.addEventListener("keyup", (e) => {
@@ -196,6 +201,7 @@ glowSelector.addEventListener("change", (e) => {
     } else {
         currentGame.glow = e.target.value;
     }
+    currentGame.drawAll();
 });
 
 // Event listeners for menu stuffs
@@ -214,16 +220,24 @@ mapButtons.forEach((button) => {
             hidert(sideContainer);
             unhidert(gameContainer);
             currentGame = new Game(
-                document.getElementById("gameCanvas"),
+                document.getElementById("enemyCanvas"),
                 document.getElementById("bgCanvas"),
+                document.getElementById("projectileCanvas"),
                 document.getElementById("towerCanvas"),
                 document.getElementById("hudCanvas"),
-
                 maps[mapId],
                 bgImage,
                 ["blaster"],
                 ["crimsonCatseyeRipoff"],
             );
+            currentGame.renderer.updateBg(
+                currentGame.restrictedAreas,
+                false,
+                currentGame.zoom,
+                0,
+                0,
+            );
+            currentGame.drawAll();
             if (mapId !== "cemeterySeason") {
                 currentGame.queueEnemies(enemyLayouts.normalEnemies);
             } else {
@@ -270,24 +284,116 @@ equipmentCloseButton.addEventListener("click", () => {
 const towerButtons = document.querySelectorAll(".towerItem");
 towerButtons.forEach((towerButton) => {
     towerButton.addEventListener("click", () => {
-      if (equippedTowers.contains(towerButton.id)) {
-        // If the tower is alr equipped, unequip it
-        const index = equippedTowers.indexOf(towerButton.id);
-        if (index > -1) {
-          equippedTowers.splice(index, 1);
-          towerButton.classList.remove("equipped");
-          const targetSlotImg = document.getElementById(`equippedTower${index + 1}`);
-          if (targetSlot) {
-            
-            targetSlotImg
-          }
+        if (Object.values(equippedTowers).includes(towerButton.id)) {
+            // If the tower is alr equipped, unequip it
+            const index = Object.values(equippedTowers).indexOf(towerButton.id);
+            console.log(
+                `Unequipping tower: ${towerButton.id} at index ${index}`,
+            );
+            if (index > -1) {
+                equippedTowers[index] = null;
+                towerButton.classList.remove("equipped");
+                // Remove all inner HTML for that slot
+                const targetSlot = document.getElementById(`towerSlot${index}`);
+                targetSlot.innerHTML = "";
+                console.log(`Unequipped tower: ${towerButton.id}`);
+            }
+        } else {
+            // If the tower is not equipped, equip it
+            if (Object.values(equippedTowers).indexOf(null) === -1) {
+                console.log("Maximum number of equipped towers reached.");
+                return;
+            }
+            console.log(`Equipping tower: ${towerButton.id}`);
+            equippedTowers[Object.values(equippedTowers).indexOf(null)] =
+                towerButton.id;
+            console.log(`Equipped tower: ${towerButton.id}`);
+            towerButton.classList.add("equipped");
+            const index = Object.values(equippedTowers).indexOf(towerButton.id);
+
+            // Makes the tower image element
+            const imageElement = document.createElement("img");
+            imageElement.src = `./assets/images/towerSprites/${towerButton.id}.webp`;
+            imageElement.alt = towerButton.id;
+
+            // Makes the cost element for that tower
+            const costElement = document.createElement("span");
+            costElement.classList.add("towerCost");
+            costElement.id = `towerCost${index}`;
+            costElement.textContent = `$${towerTemplates[towerButton.id]?.placementCost ?? "N/A"}`;
+
+            // Makes the name container element for that tower
+            const nameContainerElement = document.createElement("div");
+            nameContainerElement.classList.add("towerNameContainer");
+            nameContainerElement.id = `towerNameContainer${index}`;
+
+            // Handles the tower name
+            //              |
+            //              |
+            //              |
+            // ALL OF THIS \/
+            const towerName = towerButton.id;
+
+            // returns uppercase and adds spaces between words e.g. "blasterTower" becomes ["Blaster", "Tower"]
+            const towerNameArray = towerName
+                .split(/(?=[A-Z])/)
+                .map((word) => word.charAt(0).toUpperCase() + word.slice(1));
+
+            // Groups the words into pairs of two and joins them with a space and puts all groups into an array
+            // e.g. ["Hi", "There", "How", "Are", "You"] becomes ["Hi There", "How Are", "You"]
+
+            const groupedTowerNameArray = [];
+            for (let i = 0; i < towerNameArray.length; i += 2) {
+                const group = towerNameArray.slice(i, i + 2).join(" ");
+                groupedTowerNameArray.push(group);
+            }
+            console.log("Grouped Tower Name Array:", groupedTowerNameArray);
+
+            // Puts all of the grouped array texts into spans and appends them to a div element
+            groupedTowerNameArray.forEach((text) => {
+                const span = document.createElement("span");
+                span.textContent = text;
+                nameContainerElement.appendChild(span);
+            });
+
+            // Append everything to the target slot
+            const targetSlot = document.getElementById(`towerSlot${index}`);
+            console.log(`Appending elements to towerSlot${index}`);
+            console.log("Target Slot:", targetSlot);
+            console.log("Index:", index);
+            targetSlot.innerHTML = ""; // Clear any existing content
+            targetSlot.appendChild(costElement);
+            targetSlot.appendChild(imageElement);
+            targetSlot.appendChild(nameContainerElement);
+
+            fitTextToContainer(nameContainerElement); // Fit the text to the container
         }
-      } else {
-        // If the tower is not equipped, equip it
-        equippedTowers.push(towerButton.id);
-        towerButton.classList.add("equipped");
-  
-      }
-      console.log("Equipped Towers:", equippedTowers);
+        console.log("Equipped Towers:", equippedTowers);
     });
+});
+
+
+
+canvas.addEventListener("click", () => {
+    if (!currentGame) {
+        console.log("Game not started. Click 'Start Game' first.");
+        return;
+    }
+    console.log("click detected");
+    if (
+        currentGame.cursorPos.x > 10 * 1/currentGame.zoom &&
+        currentGame.cursorPos.x < 60 * 1/currentGame.zoom &&
+        currentGame.cursorPos.y > 660 * 1/currentGame.zoom &&
+        currentGame.cursorPos.y < 710 * 1/currentGame.zoom
+    ) {
+        // Clicked on the first tower slot
+        console.log("Clicked on tower slot 0");
+        const towerId = currentGame.equippedTowers[0];
+        console.log(`Tower ID in slot 0: ${towerId}`);
+        if (towerId) {
+            currentGame.placingTowerStart(new Blaster(0,0,[""]));
+        }
+    } else {
+        currentGame.placingTowerEnd();
+    }
 });

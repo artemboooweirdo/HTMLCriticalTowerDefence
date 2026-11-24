@@ -11,13 +11,13 @@ export default class Blaster {
         this.yPos = yPos;
         this.rotation = 0;
         // Size so that towers cannot be placed too close to each other
-        this.placementSize = 1 * 30;
+        this.placementSize = 1;
         // Attack CD
         this.cooldown = 0;
         // Base Stats
         this.damage = 3;
         this.atkSpd = 0.45;
-        this.range = 16;
+        this.range = 16 * 10;
         // Current Level
         this.level = 0;
 
@@ -107,7 +107,7 @@ export default class Blaster {
             this.cooldown -= deltaTime;
             return enemy.health;
         } else {
-            turnToFace(enemy);
+            this.turnToFace(enemy);
             if (enemy.shatter >= 15 && this.coreBlastAbility) {
                 return this.coreBlastAttack(enemy);
             } else {

@@ -17,6 +17,11 @@
 
   <link rel="preload" href="./assets/images/decals/equipment.webp" as="image" />
   <link rel="preload" href="./assets/images/decals/bounties.webp" as="image" />
+  <link rel="preload" href="./assets/images/decals/bandit.webp" as="image" />
+  <link rel="preload" href="./assets/images/decals/archer.webp" as="image" />
+  <link rel="preload" href="./assets/images/decals/blaster.webp" as="image" />
+  <link rel="preload" href="./assets/images/decals/dumpsterFireRipoff.webp" as="image" />
+  <link rel="preload" href="./assets/images/decals/thief.webp" as="image" />
 
 </head>
 
@@ -63,12 +68,18 @@
     <!-- Background Canvas (only update when user moves) -->
     <canvas id="bgCanvas" class="canvases" height="720px" width="1200px"></canvas>
 
+
+    <!-- <canvas id="restrictedAreaCanvas" class="canvases" height="720px" width="1200px"></canvas> -->
+
     <!-- Game Canvas (basically the most updated one) -->
     <!-- put enemies, projectiles and idk smth in there -->
-    <canvas id="gameCanvas" class="canvases" height="720px" width="1200px"></canvas>
+    <canvas id="enemyCanvas" class="canvases" height="720px" width="1200px"></canvas>
+    
+    <canvas id="projectileCanvas" class="canvases" height="720px" width="1200px"></canvas>
 
     <!-- (semi) Static Canvas (use this for drawing the towers) -->
     <canvas id="towerCanvas" class="canvases" height="720px" width="1200px"></canvas>
+
 
     <!-- Basically the UI canvas draw semistatic stuff in here too but reserve it for UI-->
     <!-- e.g. 0verload, MONEY, Arcana, wave num, hpbar, towers, settings?, ui button -->
@@ -93,48 +104,18 @@
     <div id="equippedTowerContainer">
       <!-- These are example towers REMOVE THESE LATER -->
       <!-- How will I incorporate this lmao -->
+      <div id="towerSlot0" class="equippedTower">
+        <!-- ALL OF THE BELOW IS Handled In JS -->
+      </div>
       <div id="towerSlot1" class="equippedTower">
-        <span class="towerCost" id="towerCost1"></span>
-        <img />
-        <div class="towerNameContainer" id="towerNameContainer1">
-          <span></span>
-        </div>
       </div>
       <div id="towerSlot2" class="equippedTower">
-        <span class="towerCost" id="towerCost2"></span>
-        <img />
-        <div class="towerNameContainer" id="towerNameContainer2">
-          <span></span>
-        </div>
       </div>
       <div id="towerSlot3" class="equippedTower">
-        <span class="towerCost" id="towerCost3"></span>
-        <img />
-        <div class="towerNameContainer" id="towerNameContainer3">
-          <span></span>
-        </div>
       </div>
       <div id="towerSlot4" class="equippedTower">
-        <span class="towerCost" id="towerCost4"></span>
-        <img />
-        <div class="towerNameContainer" id="towerNameContainer4">
-          <span></span>
-        </div>
       </div>
       <div id="towerSlot5" class="equippedTower">
-        <span class="towerCost" id="towerCost5"></span>
-        <img />
-        <div class="towerNameContainer" id="towerNameContainer5">
-          <span></span>
-        </div>
-      </div>
-      <div id="towerSlot6" class="equippedTower">
-        <span class="towerCost" id="towerCost6"></span>
-        <img />
-        <div class="towerNameContainer" id="towerNameContainer6">
-          <span>Sample this</span>
-          <span>Longer Text bla bla</span>
-        </div>
       </div>
     </div>
   </div>
@@ -213,7 +194,7 @@
               <p>Blaster</p>
             </div>
             <div class="towerItem" id="dumpsterFireRipoff">
-              <img src="./assets/images/towerSprites/dumpster.webp" alt="Dumpster Fire Ripoff" />
+              <img src="./assets/images/towerSprites/dumpsterFireRipoff.webp" alt="Dumpster Fire Ripoff" />
               <p>Dumpster Fire</p>
             </div>
             <div class="towerItem" id="thief">
@@ -221,43 +202,43 @@
               <p>Thief</p>
             </div>
             <!-- All of these are filler Items -->
-            <div class="towerItem">
+            <div class="towerItem" id="longerText0">
               <p>Longer Text</p>
             </div>
-            <div class="towerItem">
+            <div class="towerItem" id="longerText1">
               <p>Longer Text</p>
             </div>
-            <div class="towerItem">
+            <div class="towerItem" id="longerText2">
               <p>Longer Text</p>
             </div>
-            <div class="towerItem">
+            <div class="towerItem" id="longerText3">
               <p>Longer Text</p>
             </div>
-            <div class="towerItem">
+            <div class="towerItem" id="longerText4">
               <p>Longer Text</p>
             </div>
-            <div class="towerItem">
+            <div class="towerItem" id="longerText5">
               <p>Longer Text</p>
             </div>
-            <div class="towerItem">
+            <div class="towerItem" id="longerText6">
               <p>Longer Text</p>
             </div>
-            <div class="towerItem">
+            <div class="towerItem" id="longerText7">
               <p>Longer Text</p>
             </div>
-            <div class="towerItem">
+            <div class="towerItem" id="longerText8">
               <p>Longer Text</p>
             </div>
-            <div class="towerItem">
+            <div class="towerItem" id="longerText9">
               <p>Longer Text</p>
             </div>
-            <div class="towerItem">
+            <div class="towerItem" id="longerText10">
               <p>Longer Text</p>
             </div>
-            <div class="towerItem">
+            <div class="towerItem" id="longerText11">
               <p>Longer Text</p>
             </div>
-            <div class="towerItem">
+            <div class="towerItem" id="">
               <p>Longer Text</p>
             </div>
             <div class="towerItem">
