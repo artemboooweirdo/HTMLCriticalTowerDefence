@@ -28,4 +28,5 @@ export default class WaveManager {
     getCurrentTime() {
         return this.waveTimer.getTime();
     }
+    
 }

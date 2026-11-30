@@ -17,6 +17,7 @@ export default class Game {
         bgCanvas,
         projectileCanvas,
         towerCanvas,
+        selectedTowerCanvas,
         hudCanvas,
         map,
         backgroundImage,
@@ -34,6 +35,7 @@ export default class Game {
             hudCanvas,
             backgroundImage,
         );
+
         this.bgImage = backgroundImage;
 
         // Initializing all of the canvases
@@ -49,6 +51,8 @@ export default class Game {
         // HUD canvas (updates on changes to the HUD like when a user selects a tower)
         this.hudCanvas = hudCanvas;
         this.hudCtx = hudCanvas.getContext("2d");
+
+        this.areasToDraw = [];
 
         // Projectile canvas (updates when projectiles are fired)
         this.projectileCanvas = projectileCanvas;
@@ -128,7 +132,7 @@ export default class Game {
         }
     }
 
-    update(timestamp) {
+    gameTick(timestamp) {
         // Calculate deltaTime for the game
 
         if (this.lastTime === null) {
@@ -281,6 +285,10 @@ export default class Game {
             ) {
                 console.log(this.currentEnemies[i]);
                 this.baseHp -= this.currentEnemies[i].health;
+
+                // The renderer handles drawing the hp bar.
+                this.renderer.updateHpBar(this.baseHp);
+
                 console.log(
                     `deleted enemy at ${i} it had ${this.currentEnemies[i].health} hp`,
                 );
@@ -347,7 +355,6 @@ export default class Game {
             );
         });
     }
-
     // Draws all placed towers
     drawPlacedTowers() {
         this.towerCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -460,16 +467,18 @@ export default class Game {
         this.hudCtx.fillText(this.baseHp, 300, 0);
 
         // draw time left
-        this.hudCtx.font = "14px UIFont";
-        this.hudCtx.fillStyle = "#000000";
         const timer = this.roundTimes[this.round];
         const timeLeft = timer ? timer.getTime().toFixed(0) : "You Win!";
         if (timeLeft == "You Win!") {
             this.alert = "You Win!";
         }
-        this.hudCtx.fillText(`Time left: ${timeLeft}`, 300, 40);
-    }
 
+
+        // Updates time left cause yes
+        // Signing off wk 5 Nov 29 10:57pm bai (shipping on mon)
+        this.renderer.updateTimeLeft(timeLeft);
+
+    }
     drawHud() {
         this.hudCtx.setTransform(1, 0, 0, 1, 0, 0);
         this.hudCtx.clearRect(
@@ -483,7 +492,6 @@ export default class Game {
         this.drawEquippedTowers();
         this.drawAlert();
     }
-
     drawProjectiles() {
         this.renderer.clear(
             this.projectileCtx,
@@ -496,6 +504,7 @@ export default class Game {
                 this.projectiles.splice(i, 1);
             }
         }
+
         this.projectiles.forEach((projectile) => {
             //Saves the current state of the canvas
             this.projectileCtx.save();
@@ -503,6 +512,7 @@ export default class Game {
                 projectile.xPos + this.xOffset,
                 projectile.yPos + this.yOffset,
             );
+            
             this.projectileCtx.rotate(projectile.rotation);
 
             if (projectile.type === "rect") {
@@ -619,6 +629,7 @@ export default class Game {
             this.xOffset,
             this.yOffset,
         );
+
     }
 
     // Queues enemies for the specific round
@@ -653,7 +664,14 @@ export default class Game {
         }
         this.drawAll();
     }
+    
     alert(message) {
+        // This sets an alert message and also sets the
+        // alertAlpha to 1 so that it is able to be seen.
+        // fades out over the course of 1 second
+        console.log(`Alert: ${message}`);
         this.alert = message;
+        this.alertAlpha = 1;
     }
+    
 }

@@ -52,9 +52,7 @@ const playerInfoContainer = document.getElementById("playerInfoContainer");
 const sideContainer = document.getElementById("sideContainer");
 
 const equipmentButton = document.getElementById("equipmentButton");
-const equipmentMenuContainer = document.getElementById(
-    "equipmentMenuContainer",
-);
+const equipmentMenuContainer = document.getElementById("equipmentMenuContainer");
 const equipmentCloseButton = document.getElementById("equipmentCloseButton");
 
 // Test for fitting text into tower thingys
@@ -104,10 +102,12 @@ const canvas = hudCanvas; // The topmost canvas receives HUD, slot, and map clic
 
 function gameLoop(timestamp) {
     // Updates the game values
+    // Basically is one game tick (without drawing)
     // Update is not causing the low framerate
-    currentGame.update(timestamp);
+    currentGame.gameTick(timestamp);
 
     currentGame.draw();
+    
     if (currentGame.dyOffset !== 0 || currentGame.dxOffset !== 0) {
         currentGame.drawAll();
     }
@@ -120,11 +120,6 @@ function gameLoop(timestamp) {
         location.reload();
         return; // Stop the game loop if the game is over
     }
-
-    // Something in here is throttleing
-    // but what...
-    //
-
     // Request next frame (approx. 60 FPS)
     requestAnimationFrame(gameLoop);
 }
@@ -170,8 +165,7 @@ document.addEventListener("keydown", (e) => {
         } else {
             currentGame.zoom = 0.5;
         }
-        currentGame.alert = `Zoom: ${currentGame.zoom}x`;
-        currentGame.alertAlpha = 1;
+        currentGame.alert(`Zoom: ${currentGame.zoom}x`);
     }
     if (e.key == "=") {
         if (currentGame.zoom < 2) {
@@ -179,8 +173,7 @@ document.addEventListener("keydown", (e) => {
         } else {
             currentGame.zoom = 2;
         }
-        currentGame.alert = `Zoom: ${currentGame.zoom}x`;
-        currentGame.alertAlpha = 1;
+        currentGame.alert(`Zoom: ${currentGame.zoom}x`)
     }
     console.log(e.key);
     currentGame.drawAll();
@@ -199,6 +192,7 @@ glowSelector.addEventListener("change", (e) => {
         window.alert("Game not started. Click 'Start Game' first.");
         return;
     } else {
+        currentGame.renderer.glow = e.target.value;
         currentGame.glow = e.target.value;
     }
     currentGame.drawAll();
@@ -224,6 +218,7 @@ mapButtons.forEach((button) => {
                 document.getElementById("bgCanvas"),
                 document.getElementById("projectileCanvas"),
                 document.getElementById("towerCanvas"),
+                document.getElementById("selectedTowerCanvas"),
                 document.getElementById("hudCanvas"),
                 maps[mapId],
                 bgImage,
@@ -381,10 +376,10 @@ canvas.addEventListener("click", () => {
     }
     console.log("click detected");
     if (
-        currentGame.cursorPos.x > 10 * 1/currentGame.zoom &&
-        currentGame.cursorPos.x < 60 * 1/currentGame.zoom &&
-        currentGame.cursorPos.y > 660 * 1/currentGame.zoom &&
-        currentGame.cursorPos.y < 710 * 1/currentGame.zoom
+        currentGame.cursorPos.x > 10 * 1 / currentGame.zoom &&
+        currentGame.cursorPos.x < 60 * 1 / currentGame.zoom &&
+        currentGame.cursorPos.y > 660 * 1 / currentGame.zoom &&
+        currentGame.cursorPos.y < 710 * 1 / currentGame.zoom
     ) {
         // Clicked on the first tower slot
         console.log("Clicked on tower slot 0");
