@@ -25,6 +25,16 @@ export default class Blaster {
         this.targeting = "first";
         this.type = "energy";
 
+        // Placeholder for the image of the tower, will be replaced with a sprite later
+        // const img = new Image();
+        // img.src = "assets/towers/blaster.png";
+        // img.onload = () => {
+        //     this.sprite = img;
+        // };
+
+        this.sprite = null;
+        this.color = "blue";
+
         // Buffs on self
         this.atkSpdBuff = 0;
         this.damageBuff = 0;
@@ -39,6 +49,11 @@ export default class Blaster {
         // Unique stats (like abilities, etc)
 
         this.coreBlastAbility = false;
+
+
+        // DELETE LATER
+        this.color = "#000000";
+        this.size = 50; // 50px
     }
 
     // Methods that I need for the tower to function
@@ -63,7 +78,8 @@ export default class Blaster {
         );
     }
 
-    levelUp() {
+    // Changed from levelUp to upgrade because levelUp will be a part of the player and not the tower itsel
+    upgrade() {
         if (this.level < 5) {
             this.level++;
             switch (this.level) {
@@ -134,5 +150,5 @@ export default class Blaster {
         const dy = enemy.yPos - this.yPos;
         this.rotation = Math.atan2(dy, dx);
     }
-
+    
 }

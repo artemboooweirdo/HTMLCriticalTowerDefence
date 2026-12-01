@@ -29,6 +29,8 @@ export default class Enemy {
         // Health, speed, type, and UUID for all of the enemies
         this.health = template.health;
         this.speed = template.speed;
+
+        // Type is a placeholder for the image of the enemy, will be replaced with a sprite later
         this.type = template.type;
         this.id = 0;
 
@@ -40,12 +42,26 @@ export default class Enemy {
         this.energyARTS = 0;
         this.magicARTS = 0;
         this.physicalARTS = 0;
+
+
+        // Enemy anim step for animations and stuff
+        this.animFrame = 0;
+        // For now; replace with template.totalAnimFrames when I make the actual templates
+        this.totalAnimFrames = 0;
+
     }
 
     setPath(map) {
         this.map = map;
         this.targetIndex = 0; // of pathCoords
+        this.targetLocationOld = map.start;
+        this.targetLocation = map.pathCoords[this.targetIndex];
+        this.finish = map.finish;
+        this.xPos = map.start.x;
+        this.yPos = map.start.y;
     }
+
+
     // 100 lines of code to NOT review :D
 
     calcMovement(deltaTime) {

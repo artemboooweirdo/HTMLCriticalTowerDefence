@@ -1,7 +1,6 @@
 const grasslandMap = {
     // Anount of paths on da map
     pathAmt: 1,
-
     // Path width to calculate the path hitbox
     // this is to stop ppl from placing towers on the path
     pathWidth: 70,

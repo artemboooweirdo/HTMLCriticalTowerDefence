@@ -15,6 +15,8 @@ export default class Tower {
         this.damageBuff = 0;
         this.rangeBuff = 0;
         this.targeting = "first"
+        this.size = 50; // 50px
+        this.color = template.type;
 
         this.appliedPerks = [];
          // Add a restriction thingy so that

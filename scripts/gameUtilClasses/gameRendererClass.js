@@ -3,6 +3,7 @@ export default class GameRenderer {
         enemyCanvas,
         bgCanvas,
         towerCanvas,
+        selectedTowerCanvas,
         projectileCanvas,
         hudCanvas,
         bgImg,
@@ -15,6 +16,10 @@ export default class GameRenderer {
         this.bgImg = bgImg;
         this.bgCanvas = bgCanvas;
         this.bgCtx = bgCanvas.getContext("2d");
+
+        // The selected tower canvas is the canvas that shows the selected tower
+        this.selectedTowerCanvas = selectedTowerCanvas;
+        this.selectedTowerCtx = selectedTowerCanvas.getContext("2d");
 
         // the tower canvas
         this.towerCanvas = towerCanvas;
@@ -41,10 +46,10 @@ export default class GameRenderer {
         this.clear(this.bgCtx, this.bgCanvas, zoom);
         this.bgCtx.drawImage(
             this.bgImg,
-            0,
-            0,
-            this.bgCanvas.width,
-            this.bgCanvas.height,
+            0 + offsetX,
+            0 + offsetY,
+            this.bgImg.width,
+            this.bgImg.height,
         );
         if (showRestrictedAreas) {
             restrictedAreas.forEach((area) => {
@@ -60,13 +65,29 @@ export default class GameRenderer {
     }
 
     updateTowers(towers, zoom, offsetX, offsetY) {
-        this.clear(this.towerCtx, this.towerCanvas, zoom);
+        this.towerCtx.setTransform(1, 0, 0, 1, 0, 0);
+        this.towerCtx.clearRect(
+            0,
+            0,
+            this.towerCanvas.width,
+            this.towerCanvas.height,
+        );
+        this.towerCtx.scale(zoom, zoom);
         towers.forEach((tower) => {
-            tower.draw(
-                this.towerCtx,
-                zoom,
-                offsetX + tower.xPos,
-                offsetY + tower.yPos,
+            this.towerCtx.fillStyle = "#000000";
+            this.towerCtx.fillRect(
+                tower.xPos - 10 + offsetX,
+                tower.yPos - 10 + offsetY,
+                20,
+                20,
+            );
+            this.towerCtx.strokeStyle = "#ffffff";
+            this.towerCtx.lineWidth = 2;
+            this.towerCtx.strokeRect(
+                tower.xPos - 10 + offsetX,
+                tower.yPos - 10 + offsetY,
+                20,
+                20,
             );
         });
     }
@@ -113,6 +134,9 @@ export default class GameRenderer {
         });
     }
     updateDifficultySelectionMenu(difficulties) {
+        // Clears the area where the diff menu is shown
+        this.hudCtx.clearRect(0, 150, this.hudCanvas.width, 200)
+        // Things shouldnt overflow so thats good
         const numOfDiffs = difficulties.length;
         let counter = 0;
         difficulties.forEach((difficulty) => {
@@ -136,6 +160,7 @@ export default class GameRenderer {
         });
     }
     updateHpBar(hp) {
+        this.hudCtx.clearRect(298, 0, 404, 40);
         this.hudCtx.fillStyle = "#000000";
         this.hudCtx.fillRect(298, 0, 404, 40);
         this.hudCtx.fillStyle = "#00ff00";
@@ -155,5 +180,45 @@ export default class GameRenderer {
         this.hudCtx.fillStyle = "#000000";
         this.hudCtx.clearRect(300, 40, 200, 20);
         this.hudCtx.fillText(`Time left: ${timeLeft}`, 300, 40);
+    }
+    updateSelectedTower(tower, cursorPos, offsetX, offsetY, zoom) {
+        // This method draws the selected tower and its necessary info like the range and placement hitbox.
+        // Call this method when there is a selected tower that is currently being place
+
+        // Prepares canvas for drawing tower
+        this.selectedTowerCtx.setTransform(1, 0, 0, 1, 0, 0);
+        this.selectedTowerCtx.clearRect(0, 0, this.selectedTowerCanvas.width, this.selectedTowerCanvas.height);
+        this.selectedTowerCtx.scale(zoom, zoom);
+
+        // Draws the tower placement range
+        this.selectedTowerCtx.beginPath();
+        const cursorX = cursorPos.x;
+        const cursorY = cursorPos.y;
+        this.selectedTowerCtx.arc(cursorX, cursorY, tower.range, 0, Math.PI * 2);
+        this.selectedTowerCtx.fillStyle = "rgba(0, 0, 255, 0.6)";
+        this.selectedTowerCtx.fill();
+        this.selectedTowerCtx.closePath();
+
+        // Draws the tower placement range outline
+        this.selectedTowerCtx.beginPath();
+        this.selectedTowerCtx.arc(cursorX, cursorY, tower.range, 0, Math.PI * 2);
+        this.selectedTowerCtx.strokeStyle = "rgba(0, 0, 0, 1)";
+        this.selectedTowerCtx.stroke();
+        this.selectedTowerCtx.closePath();
+
+        // Placement hitbox
+        this.selectedTowerCtx.fillStyle = "rgba(255, 0, 0, 0.2)";
+        this.selectedTowerCtx.fillRect(cursorX - tower.size / 2, cursorY - tower.size / 2, tower.size, tower.size);
+
+        // Draw the tower itself
+        this.selectedTowerCtx.fillStyle = tower.color;
+        this.selectedTowerCtx.fillRect(cursorX - tower.size / 10, cursorY - tower.size / 10, tower.size / 5, tower.size / 5);
+    }
+    updateAlert(alert, alpha, zoom) {
+        // for noe UPDATE LATER
+        this.enemyCtx.clearRect(0, 670 / zoom, 720 / zoom, enemyCanvas.width);
+        this.enemyCtx.font = ` ${50 / zoom}px UIFont`;
+        this.enemyCtx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+        this.enemyCtx.fillText(alert, 0, 670 / zoom);
     }
 }

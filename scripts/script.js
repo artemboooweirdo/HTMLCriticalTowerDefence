@@ -35,6 +35,16 @@ async function loadCustomFont() {
 // guess what this does lmao
 loadCustomFont();
 
+// For the funny cause yes
+
+function HelloWorld(print) {
+    if (print === "print") {
+        console.log("Hello World!");
+    }
+}
+
+HelloWorld("print");
+
 // spawnButton and the spawnInput dorpdown menu (I realized i misspelled dropdown)
 // All of the DOM elements that i am using
 const glowSelector = document.getElementById("glowSelector");
@@ -106,16 +116,12 @@ function gameLoop(timestamp) {
     // Update is not causing the low framerate
     currentGame.gameTick(timestamp);
 
-    currentGame.draw();
-    
-    if (currentGame.dyOffset !== 0 || currentGame.dxOffset !== 0) {
-        currentGame.drawAll();
-    }
+    currentGame.updateScreen();
 
     // Check if the game is over (basehp <= 0)
     if (currentGame.baseHp <= 0) {
         currentGame.baseHp = 0;
-        currentGame.drawAll(); // Draw the final state of the game before reloading
+        currentGame.updateScreen(); // Draw the final state of the game before reloading
         window.alert("Game Over! You ran out of HP. The page will now reload.");
         location.reload();
         return; // Stop the game loop if the game is over
@@ -166,6 +172,13 @@ document.addEventListener("keydown", (e) => {
             currentGame.zoom = 0.5;
         }
         currentGame.alert(`Zoom: ${currentGame.zoom}x`);
+        currentGame.renderer.updateBg(
+            currentGame.restrictedAreas,
+            false,
+            currentGame.zoom,
+            currentGame.xOffset,
+            currentGame.yOffset,
+        );
     }
     if (e.key == "=") {
         if (currentGame.zoom < 2) {
@@ -174,9 +187,17 @@ document.addEventListener("keydown", (e) => {
             currentGame.zoom = 2;
         }
         currentGame.alert(`Zoom: ${currentGame.zoom}x`)
+        currentGame.renderer.updateBg(
+            currentGame.restrictedAreas,
+            false,
+            currentGame.zoom,
+            currentGame.xOffset,
+            currentGame.yOffset,
+        );
     }
     console.log(e.key);
-    currentGame.drawAll();
+    currentGame.updateScreen();
+    currentGame.renderer.updateTowers(currentGame.towers, currentGame.zoom, currentGame.xOffset, currentGame.yOffset);
 });
 
 document.addEventListener("keyup", (e) => {
@@ -195,7 +216,7 @@ glowSelector.addEventListener("change", (e) => {
         currentGame.renderer.glow = e.target.value;
         currentGame.glow = e.target.value;
     }
-    currentGame.drawAll();
+    currentGame.updateScreen();
 });
 
 // Event listeners for menu stuffs
@@ -232,14 +253,19 @@ mapButtons.forEach((button) => {
                 0,
                 0,
             );
-            currentGame.drawAll();
+            currentGame.updateScreen();
             if (mapId !== "cemeterySeason") {
                 currentGame.queueEnemies(enemyLayouts.normalEnemies);
             } else {
                 currentGame.queueEnemies(enemyLayouts.cemeterySeasonEnemies);
             }
+
+            // Change these things to do on difficulty selection
+
+            // here
             currentGame.spawnEnemiesForRound(0);
             currentGame.roundTimes[0].start();
+            // here
             requestAnimationFrame(gameLoop);
         };
     });

@@ -31,6 +31,7 @@ export default class Game {
             enemyCanvas,
             bgCanvas,
             towerCanvas,
+            selectedTowerCanvas,
             projectileCanvas,
             hudCanvas,
             backgroundImage,
@@ -97,14 +98,14 @@ export default class Game {
         this.dxOffset = 0;
         this.dyOffset = 0;
 
-        this.alert = "Welcome to the game!";
+        this.alertMsg = "Welcome to the game!";
         this.alertAlpha = 1;
 
         this.glow = "#ff0000";
 
         this.towerMenu = null;
 
-        this.gameState = "loading";
+        this.gameState = "choosingDiff";
 
         this.restrictedAreas = [...map.obstacles] ?? [];
 
@@ -147,10 +148,10 @@ export default class Game {
 
         // Update the alert
         // Make it fade out over time if it exists
-        if (this.alert) {
+        if (this.alertMsg) {
             this.alertAlpha -= 0.01;
             if (this.alertAlpha <= 0) {
-                this.alert = null;
+                this.alertMsg = null;
             }
         }
 
@@ -470,7 +471,7 @@ export default class Game {
         const timer = this.roundTimes[this.round];
         const timeLeft = timer ? timer.getTime().toFixed(0) : "You Win!";
         if (timeLeft == "You Win!") {
-            this.alert = "You Win!";
+            this.alertMsg = "You Win!";
         }
 
 
@@ -533,10 +534,10 @@ export default class Game {
         });
     }
     drawAlert() {
-        if (this.alert) {
+        if (this.alertMsg) {
             this.ctx.font = "50px UIFont";
             this.ctx.fillStyle = `rgba(0, 0, 0, ${this.alertAlpha})`;
-            this.ctx.fillText(this.alert, 0, 670);
+            this.ctx.fillText(this.alertMsg, 0, 670);
         }
     }
     drawEquippedTowers() {
@@ -607,7 +608,7 @@ export default class Game {
         // Draw Hud
         this.drawHud();
     }
-    draw() {
+    updateScreen() {
         if (this.dyOffset !== 0 || this.dxOffset !== 0) {
             this.renderer.updateBg(
                 this.restrictedAreas,
@@ -618,8 +619,21 @@ export default class Game {
             );
         }
         if (this.selectedTower) {
-            this.drawAll();
-            return;
+            // Render the selectedTowerCanvas
+            this.renderer.updateSelectedTower(
+                this.selectedTower,
+                this.cursorPos,
+                this.xOffset,
+                this.yOffset,
+                this.zoom,
+            );
+        } else {
+            console.log("No selected tower");
+            this.renderer.clear(
+                this.renderer.selectedTowerCtx,
+                this.renderer.selectedTowerCanvas,
+                this.zoom,
+            );
         }
         this.drawMiscText();
         this.drawEnemies();
@@ -629,8 +643,19 @@ export default class Game {
             this.xOffset,
             this.yOffset,
         );
-
+        if (this.towers.length > 0 && (this.dxOffset !== 0 || this.dyOffset !== 0)) {
+            this.renderer.updateTowers(
+                this.towers,
+                this.zoom,
+                this.xOffset,
+                this.yOffset,
+            );
+        }
+        if (this.alertMsg) {
+            this.renderer.updateAlert(this.alertMsg, this.alertAlpha, this.zoom);
+        }
     }
+
 
     // Queues enemies for the specific round
     queueEnemies(enemies) {
@@ -662,7 +687,13 @@ export default class Game {
             this.towers.push(this.selectedTower);
             this.selectedTower = null;
         }
-        this.drawAll();
+        this.updateScreen();
+        this.renderer.updateTowers(
+            this.towers,
+            this.zoom,
+            this.xOffset,
+            this.yOffset,
+        );
     }
     
     alert(message) {
@@ -670,7 +701,7 @@ export default class Game {
         // alertAlpha to 1 so that it is able to be seen.
         // fades out over the course of 1 second
         console.log(`Alert: ${message}`);
-        this.alert = message;
+        this.alertMsg = message;
         this.alertAlpha = 1;
     }
     
