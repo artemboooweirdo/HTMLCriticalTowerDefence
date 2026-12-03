@@ -6,6 +6,7 @@ export default class GameRenderer {
         selectedTowerCanvas,
         projectileCanvas,
         hudCanvas,
+        alertCanvas,
         bgImg,
     ) {
         // The enemy canvas is the canvas that shows enemies
@@ -31,6 +32,10 @@ export default class GameRenderer {
         // the hud canvas
         this.hudCanvas = hudCanvas;
         this.hudCtx = hudCanvas.getContext("2d");
+
+        // the alert canvas
+        this.alertCanvas = alertCanvas;
+        this.alertCtx = alertCanvas.getContext("2d");
 
         this.glow = "rgba(255, 0, 0, 1)";
     }
@@ -94,10 +99,36 @@ export default class GameRenderer {
 
     updateEnemies(enemies, zoom, offsetX, offsetY) {
         this.enemyCtx.setTransform(1, 0, 0, 1, 0, 0);
-        this.clear(this.enemyCtx, this.enemyCanvas, zoom);
+        this.enemyCtx.clearRect(
+            0,
+            0,
+            this.enemyCanvas.width,
+            this.enemyCanvas.height,
+        );
+        // Scales enemy context
         this.enemyCtx.scale(zoom, zoom);
+
         enemies.forEach((enemy) => {
-            enemy.draw(this.enemyCtx, zoom, offsetX, offsetY);
+            this.enemyCtx.fillStyle = enemy.type;
+            this.enemyCtx.fillRect(
+                enemy.xPos - 20 + offsetX,
+                enemy.yPos - 20 + offsetY,
+                40,
+                40,
+            );
+            this.enemyCtx.font = `${15 * zoom}px UIFont`;
+            this.enemyCtx.lineWidth = 1;
+            this.enemyCtx.strokeText(
+                enemy.health,
+                enemy.xPos - 10 + offsetX,
+                enemy.yPos - 10 + offsetY,
+            );
+            this.enemyCtx.fillStyle = "#0000ff";
+            this.enemyCtx.fillText(
+                enemy.health,
+                enemy.xPos - 10 + offsetX,
+                enemy.yPos - 10 + offsetY,
+            );
         });
     }
 
@@ -160,6 +191,8 @@ export default class GameRenderer {
         });
     }
     updateHpBar(hp) {
+
+        // Draws the HP bar
         this.hudCtx.clearRect(298, 0, 404, 40);
         this.hudCtx.fillStyle = "#000000";
         this.hudCtx.fillRect(298, 0, 404, 40);
@@ -176,11 +209,12 @@ export default class GameRenderer {
     }
 
     updateTimeLeft(timeLeft) {
-        this.hudCtx.font = "14px UIFont";
+        this.hudCtx.font = "15px UIFont";
         this.hudCtx.fillStyle = "#000000";
         this.hudCtx.clearRect(300, 40, 200, 20);
         this.hudCtx.fillText(`Time left: ${timeLeft}`, 300, 40);
     }
+
     updateSelectedTower(tower, cursorPos, offsetX, offsetY, zoom) {
         // This method draws the selected tower and its necessary info like the range and placement hitbox.
         // Call this method when there is a selected tower that is currently being place
@@ -214,11 +248,25 @@ export default class GameRenderer {
         this.selectedTowerCtx.fillStyle = tower.color;
         this.selectedTowerCtx.fillRect(cursorX - tower.size / 10, cursorY - tower.size / 10, tower.size / 5, tower.size / 5);
     }
-    updateAlert(alert, alpha, zoom) {
-        // for noe UPDATE LATER
-        this.enemyCtx.clearRect(0, 670 / zoom, 720 / zoom, enemyCanvas.width);
-        this.enemyCtx.font = ` ${50 / zoom}px UIFont`;
-        this.enemyCtx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
-        this.enemyCtx.fillText(alert, 0, 670 / zoom);
+    updateAlert(alert, alpha) {
+        this.alertCtx.clearRect(0, 0, this.alertCanvas.width, this.alertCanvas.height);
+        this.alertCtx.font = ` ${50}px UIFont`;
+        this.alertCtx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+        this.alertCtx.fillText(alert, 0, 670);
+    }
+
+    // Draws the rande of the tower that is currently being hovered over
+    drawHoveredRange(tower, offsetX, offsetY, zoom) {
+        this.selectedTowerCtx.clearRect(0, 0, this.selectedTowerCanvas.width, this.selectedTowerCanvas.height);
+        this.selectedTowerCtx.setTransform(1, 0, 0, 1, 0, 0);
+        this.selectedTowerCtx.clearRect(0, 0, this.selectedTowerCanvas.width, this.selectedTowerCanvas.height);
+        this.selectedTowerCtx.scale(zoom, zoom);
+        this.selectedTowerCtx.beginPath();
+        this.selectedTowerCtx.arc(tower.xPos + offsetX, tower.yPos + offsetY, tower.range, 0, Math.PI * 2);
+        this.selectedTowerCtx.fillStyle = "rgba(0, 0, 255, 0.6)";
+        this.selectedTowerCtx.fill();
+        this.selectedTowerCtx.strokeStyle = "rgba(0, 0, 0, 1)";
+        this.selectedTowerCtx.stroke();
+        this.selectedTowerCtx.closePath();
     }
 }

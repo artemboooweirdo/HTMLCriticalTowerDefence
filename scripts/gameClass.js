@@ -19,6 +19,7 @@ export default class Game {
         towerCanvas,
         selectedTowerCanvas,
         hudCanvas,
+        alertCanvas,
         map,
         backgroundImage,
         equippedTowers,
@@ -34,6 +35,7 @@ export default class Game {
             selectedTowerCanvas,
             projectileCanvas,
             hudCanvas,
+            alertCanvas,
             backgroundImage,
         );
 
@@ -53,7 +55,10 @@ export default class Game {
         this.hudCanvas = hudCanvas;
         this.hudCtx = hudCanvas.getContext("2d");
 
-        this.areasToDraw = [];
+        // Alert canvas (updates on changes to the alert like when a user gets a new message)
+        // This used to not exist, but now it does and bugs wont happen anymore due to me drawing the alerts on the enemy canvas
+        this.alertCanvas = alertCanvas;
+        this.alertCtx = alertCanvas.getContext("2d");
 
         // Projectile canvas (updates when projectiles are fired)
         this.projectileCanvas = projectileCanvas;
@@ -105,9 +110,9 @@ export default class Game {
 
         this.towerMenu = null;
 
-        this.gameState = "choosingDiff";
+        this.state = "choosingDiff";
 
-        this.restrictedAreas = [...map.obstacles] ?? [];
+        this.restrictedAreas = [...(map.obstacles ?? [])];
 
         this.showRestrictedAreas = false;
 
@@ -148,7 +153,7 @@ export default class Game {
 
         // Update the alert
         // Make it fade out over time if it exists
-        if (this.alertMsg) {
+        if (this.alert) {
             this.alertAlpha -= 0.01;
             if (this.alertAlpha <= 0) {
                 this.alertMsg = null;
@@ -256,18 +261,32 @@ export default class Game {
         this.projectiles.forEach((projectile) => {
             projectile.update(this.deltaTime);
         });
+        // Removes projectiles that are marked for removal
+        for (let i = this.projectiles.length - 1; i >= 0; i--) {
+            if (this.projectiles[i].removal) {
+                this.projectiles.splice(i, 1);
+            }
+        }
 
         // Handles death of enemies
         for (let i = this.currentEnemies.length - 1; i >= 0; i--) {
-            if (i < 0) {
-                console.log("No enemies");
-                break;
-            }
             if (this.currentEnemies[i].health <= 0) {
                 this.currentEnemies.splice(i, 1);
                 console.log(`Enemy at index ${i} died`);
             }
         }
+        if (this.currentEnemies.length === 0) {
+            console.log("No enemies");
+            this.enemyCanvas
+                .getContext("2d")
+                .clearRect(
+                    0,
+                    0,
+                    this.enemyCanvas.width,
+                    this.enemyCanvas.height,
+                );
+        }
+
         // When the enemy reaches the base
         for (let i = this.currentEnemies.length - 1; i >= 0; i--) {
             if (i < 0) {
@@ -459,7 +478,9 @@ export default class Game {
         );
         this.drawHpBar();
         this.drawEquippedTowers();
-        this.drawAlert();
+
+        // New render
+        this.renderer.updateAlert(this.alert, this.alertAlpha);
         // Draw HP Left
         this.hudCtx.font = "40px UIFont";
         this.hudCtx.textAlign = "left";
@@ -473,12 +494,7 @@ export default class Game {
         if (timeLeft == "You Win!") {
             this.alertMsg = "You Win!";
         }
-
-
-        // Updates time left cause yes
-        // Signing off wk 5 Nov 29 10:57pm bai (shipping on mon)
         this.renderer.updateTimeLeft(timeLeft);
-
     }
     drawHud() {
         this.hudCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -513,7 +529,7 @@ export default class Game {
                 projectile.xPos + this.xOffset,
                 projectile.yPos + this.yOffset,
             );
-            
+
             this.projectileCtx.rotate(projectile.rotation);
 
             if (projectile.type === "rect") {
@@ -540,6 +556,7 @@ export default class Game {
             this.ctx.fillText(this.alertMsg, 0, 670);
         }
     }
+    // Draw the equipped towers
     drawEquippedTowers() {
         this.hudCtx.fillStyle = "#000000";
         for (let i = 0; i < 6; i++) {
@@ -555,60 +572,8 @@ export default class Game {
             }
         }
     }
-    // Draw the equipped towers
-
-    // Draws the entire game
-    drawAll() {
-        // Draw the map background image
-
-        this.clearCanvas();
-
-        this.drawBGImage();
-
-        // Draws each enemy and their hp
-        this.drawEnemies();
-
-        //Draw hovered tower range
-        this.towers.forEach((tower) => {
-            if (
-                Math.hypot(
-                    this.cursorPos.x - tower.xPos - this.xOffset,
-                    this.cursorPos.y - tower.yPos - this.yOffset,
-                ) <= 20
-            ) {
-                this.ctx.beginPath();
-                this.ctx.arc(
-                    tower.xPos + this.xOffset,
-                    tower.yPos + this.yOffset,
-                    tower.range + (tower.range * tower.rangeBuff) / 100,
-                    0,
-                    2 * Math.PI,
-                );
-                this.ctx.strokeStyle = "#000000";
-                this.ctx.lineWidth = 2;
-                this.ctx.stroke();
-                this.ctx.fillStyle = "rgba(11, 113, 223, 0.64)";
-                this.ctx.fill();
-            }
-        });
-
-        //Draw Towers
-        this.drawPlacedTowers();
-
-        //Draw the projectiles
-        this.drawProjectiles();
-
-        // Draw the selected tower and its range
-        this.drawSelectedTower();
-
-        //Make these scaled normally
-
-        this.ctx.scale(1 / this.zoom, 1 / this.zoom);
-
-        // Draw Hud
-        this.drawHud();
-    }
     updateScreen() {
+        // Checks for camera movement and updates the bg
         if (this.dyOffset !== 0 || this.dxOffset !== 0) {
             this.renderer.updateBg(
                 this.restrictedAreas,
@@ -618,6 +583,9 @@ export default class Game {
                 this.yOffset,
             );
         }
+
+        // Checks for tower placement and updates the tower canvas if a tower is selected
+        // Try to make wobbly placement by using a position savestate and calculating the distance from said savestate
         if (this.selectedTower) {
             // Render the selectedTowerCanvas
             this.renderer.updateSelectedTower(
@@ -635,15 +603,52 @@ export default class Game {
                 this.zoom,
             );
         }
+
+        // Render Additional Text switch these to the renderer class
         this.drawMiscText();
-        this.drawEnemies();
-        this.drawProjectiles(
+
+        // Updates the enemies every frame unless there are no enemies to optimize performance
+        if (this.currentEnemies.length > 0) {
+            this.renderer.updateEnemies(
+                this.currentEnemies,
+                // zoom isnt working
+                this.zoom,
+                this.xOffset,
+                this.yOffset,
+            );
+        }
+
+        // Draws the hovered range of the tower if the cursor (somewhat) is over it
+        // Can also be used for drawing the menu that shows up on hover like for upgrades and an option to sell
+        // And also this can be used for drawing the name, level, and targeting
+        this.towers.forEach((tower) => {
+            if (
+                Math.hypot(
+                    this.cursorPos.x - tower.xPos - this.xOffset,
+                    this.cursorPos.y - tower.yPos - this.yOffset,
+                ) <= 20
+            ) {
+                this.renderer.drawHoveredRange(
+                    tower,
+                    this.xOffset,
+                    this.yOffset,
+                    this.zoom,
+                );
+            }
+        });
+
+        this.renderer.updateProjectiles(
             this.projectiles,
             this.zoom,
             this.xOffset,
             this.yOffset,
         );
-        if (this.towers.length > 0 && (this.dxOffset !== 0 || this.dyOffset !== 0)) {
+
+        // Renders the towers if they exist and if the camera is moving
+        if (
+            this.towers.length > 0 &&
+            (this.dxOffset !== 0 || this.dyOffset !== 0)
+        ) {
             this.renderer.updateTowers(
                 this.towers,
                 this.zoom,
@@ -651,11 +656,23 @@ export default class Game {
                 this.yOffset,
             );
         }
+
+        // Render the alert message if it exists
+        // This is not rendering the alert correctly, be
         if (this.alertMsg) {
-            this.renderer.updateAlert(this.alertMsg, this.alertAlpha, this.zoom);
+            this.renderer.updateAlert(
+                this.alertMsg,
+                this.alertAlpha,
+                this.zoom,
+            );
+        }
+        if (this.state === "choosingDiff") {
+            this.renderer.updateDifficultySelectionMenu(
+                this.equippedTowers,
+                this.equippedPerks,
+            );
         }
     }
-
 
     // Queues enemies for the specific round
     queueEnemies(enemies) {
@@ -695,7 +712,7 @@ export default class Game {
             this.yOffset,
         );
     }
-    
+
     alert(message) {
         // This sets an alert message and also sets the
         // alertAlpha to 1 so that it is able to be seen.
@@ -704,5 +721,4 @@ export default class Game {
         this.alertMsg = message;
         this.alertAlpha = 1;
     }
-    
 }

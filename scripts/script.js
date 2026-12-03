@@ -114,6 +114,7 @@ function gameLoop(timestamp) {
     // Updates the game values
     // Basically is one game tick (without drawing)
     // Update is not causing the low framerate
+    // 
     currentGame.gameTick(timestamp);
 
     currentGame.updateScreen();
@@ -234,6 +235,7 @@ mapButtons.forEach((button) => {
             hidert(playerInfoContainer);
             hidert(sideContainer);
             unhidert(gameContainer);
+            hidert(equipmentMenuContainer);
             currentGame = new Game(
                 document.getElementById("enemyCanvas"),
                 document.getElementById("bgCanvas"),
@@ -241,6 +243,7 @@ mapButtons.forEach((button) => {
                 document.getElementById("towerCanvas"),
                 document.getElementById("selectedTowerCanvas"),
                 document.getElementById("hudCanvas"),
+                document.getElementById("alertCanvas"),
                 maps[mapId],
                 bgImage,
                 ["blaster"],
@@ -253,15 +256,14 @@ mapButtons.forEach((button) => {
                 0,
                 0,
             );
-            currentGame.updateScreen();
             if (mapId !== "cemeterySeason") {
                 currentGame.queueEnemies(enemyLayouts.normalEnemies);
             } else {
                 currentGame.queueEnemies(enemyLayouts.cemeterySeasonEnemies);
             }
-
-            // Change these things to do on difficulty selection
-
+            currentGame.updateScreen();
+            
+            // Change these to run after the player chooses the difficulty
             // here
             currentGame.spawnEnemiesForRound(0);
             currentGame.roundTimes[0].start();
@@ -302,6 +304,8 @@ equipmentCloseButton.addEventListener("click", () => {
     hidert(equipmentMenuContainer);
 });
 
+
+// Tower Equipment Logic here \/
 const towerButtons = document.querySelectorAll(".towerItem");
 towerButtons.forEach((towerButton) => {
     towerButton.addEventListener("click", () => {
