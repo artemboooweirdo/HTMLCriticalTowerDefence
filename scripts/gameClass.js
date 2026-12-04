@@ -591,8 +591,7 @@ export default class Game {
             this.renderer.updateSelectedTower(
                 this.selectedTower,
                 this.cursorPos,
-                this.xOffset,
-                this.yOffset,
+                
                 this.zoom,
             );
         } else {

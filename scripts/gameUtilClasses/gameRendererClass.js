@@ -215,7 +215,7 @@ export default class GameRenderer {
         this.hudCtx.fillText(`Time left: ${timeLeft}`, 300, 40);
     }
 
-    updateSelectedTower(tower, cursorPos, offsetX, offsetY, zoom) {
+    updateSelectedTower(tower, cursorPos, zoom) {
         // This method draws the selected tower and its necessary info like the range and placement hitbox.
         // Call this method when there is a selected tower that is currently being place
 
