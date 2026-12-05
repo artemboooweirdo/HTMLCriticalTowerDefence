@@ -6,6 +6,7 @@ export default class GameRenderer {
         selectedTowerCanvas,
         projectileCanvas,
         hudCanvas,
+        menuCanvas,
         alertCanvas,
         bgImg,
     ) {
@@ -32,6 +33,10 @@ export default class GameRenderer {
         // the hud canvas
         this.hudCanvas = hudCanvas;
         this.hudCtx = hudCanvas.getContext("2d");
+
+        // the menu canvas (for the different menus in my game right now.)
+        this.menuCanvas = menuCanvas;
+        this.menuCtx = menuCanvas.getContext("2d");
 
         // the alert canvas
         this.alertCanvas = alertCanvas;
@@ -164,6 +169,8 @@ export default class GameRenderer {
             }
         });
     }
+
+    // this method might be replaced with an updateMenu method that will handle the menu changes in the actual game.
     updateDifficultySelectionMenu(difficulties) {
         // Clears the area where the diff menu is shown
         this.hudCtx.clearRect(0, 150, this.hudCanvas.width, 200)
@@ -268,5 +275,19 @@ export default class GameRenderer {
         this.selectedTowerCtx.strokeStyle = "rgba(0, 0, 0, 1)";
         this.selectedTowerCtx.stroke();
         this.selectedTowerCtx.closePath();
+    }
+
+    updateMenu(menu, data) {
+        
+        this.hudCtx.clearRect(0,0,this.hudCanvas.width, this.hudCanvas.h)
+        // Menu should be a string while data should be of type object.
+        if (menu === "difficultySelection") {
+            this.updateDifficultySelectionMenu(data.difficulty)
+        } else if (menu === "settings"){
+        } else if (menu === "statistics") {
+
+        } else {
+            console.error("Not a valid menu!")
+        }
     }
 }
