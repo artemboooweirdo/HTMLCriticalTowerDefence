@@ -290,4 +290,5 @@ export default class GameRenderer {
             console.error("Not a valid menu!")
         }
     }
+    updateSettings
 }

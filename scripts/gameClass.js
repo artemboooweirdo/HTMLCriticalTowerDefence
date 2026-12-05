@@ -20,6 +20,7 @@ export default class Game {
         selectedTowerCanvas,
         hudCanvas,
         alertCanvas,
+        menuCanvas,
         map,
         backgroundImage,
         equippedTowers,
@@ -35,6 +36,7 @@ export default class Game {
             selectedTowerCanvas,
             projectileCanvas,
             hudCanvas,
+            menuCanvas,
             alertCanvas,
             backgroundImage,
         );
@@ -63,6 +65,10 @@ export default class Game {
         // Projectile canvas (updates when projectiles are fired)
         this.projectileCanvas = projectileCanvas;
         this.projectileCtx = projectileCanvas.getContext("2d");
+
+        // Menu canvas (updates when the user opens or)
+        this.menuCanvas = menuCanvas;
+        this.menuCtx = menuCanvas.getContext("2d");
 
         this.map = map;
 

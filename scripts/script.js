@@ -244,6 +244,7 @@ mapButtons.forEach((button) => {
                 document.getElementById("selectedTowerCanvas"),
                 document.getElementById("hudCanvas"),
                 document.getElementById("alertCanvas"),
+                document.getElementById("menuCanvas"),
                 maps[mapId],
                 bgImage,
                 ["blaster"],
