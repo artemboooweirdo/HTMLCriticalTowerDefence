@@ -7,6 +7,7 @@ import Projectile from "./projectileClass.js";
 import projectileTemplates from "./projectileTemplates.js";
 import GameRenderer from "./gameUtilClasses/gameRendererClass.js";
 import WaveManager from "./gameUtilClasses/waveManagerClass.js";
+import waveTimer from "./gameUtilClasses/waveTimerClass.js";
 
 let idCounter = 0;
 
@@ -71,6 +72,24 @@ export default class Game {
         this.menuCtx = menuCanvas.getContext("2d");
 
         this.map = map;
+
+        this.currentMenu = "difficultySelection";
+
+
+        // all of the stuff that relates to the diff selection 
+        // using wave timer because i am very lazy :D
+
+        this.intermissionTimer = new waveTimer(20);
+        this.intermissionTimer.start();
+
+        // map.difficultyOptions is an object and i need to iterate through the n
+
+        this.difficulties = Object.keys(map.difficultyOptions)
+        this.difficultyVotes = Array(this.difficulties.length).fill(0);
+        this.currentVoteIndex = null;
+        
+
+        
 
         // Ok, Brainstorm, what should the wave manager be able to do in the game class?
 
@@ -176,6 +195,14 @@ export default class Game {
             }
             return;
         }
+
+        // update the timer for the intermission 
+        if (this.state === "choosingDiff") {
+            this.renderer.updateMenu("difficultySelection", {difficulties: this.difficulties, votes: this.votes})
+        }
+
+
+
         // Update the timer and check if the round is over
         timer.update();
 

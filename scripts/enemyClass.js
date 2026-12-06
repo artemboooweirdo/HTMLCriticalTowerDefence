@@ -38,12 +38,6 @@ export default class Enemy {
         this.shatter = 0;
         this.sinking = 0;
 
-        // ARTS idk what this stands for
-        this.energyARTS = 0;
-        this.magicARTS = 0;
-        this.physicalARTS = 0;
-
-
         // Enemy anim step for animations and stuff
         this.animFrame = 0;
         // For now; replace with template.totalAnimFrames when I make the actual templates

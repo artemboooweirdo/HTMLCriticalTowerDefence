@@ -111,6 +111,9 @@ const canvas = hudCanvas; // The topmost canvas receives HUD, slot, and map clic
 // Main Game Loop (VERY IMPORTANT)
 
 function gameLoop(timestamp) {
+    while (currentGame.state === "choosingDiff") {
+        
+    }
     // Updates the game values
     // Basically is one game tick (without drawing)
     // Update is not causing the low framerate

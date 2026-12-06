@@ -172,8 +172,6 @@ export default class GameRenderer {
 
     // this method might be replaced with an updateMenu method that will handle the menu changes in the actual game.
     updateDifficultySelectionMenu(difficulties) {
-        // Clears the area where the diff menu is shown
-        this.hudCtx.clearRect(0, 150, this.hudCanvas.width, 200)
         // Things shouldnt overflow so thats good
         const numOfDiffs = difficulties.length;
         let counter = 0;
@@ -281,14 +279,17 @@ export default class GameRenderer {
         
         this.hudCtx.clearRect(0,0,this.hudCanvas.width, this.hudCanvas.h)
         // Menu should be a string while data should be of type object.
+        // Example: ("difficultySelection", { difficultymenu: {difficulties: [normal], votes: [1]}}, towerMenu: {damage: 4, atkSpd: 0.3, range: 19, level: })
         if (menu === "difficultySelection") {
+            // Only one important menu which is the difficulty selection menu
             this.updateDifficultySelectionMenu(data.difficulty)
-        } else if (menu === "settings"){
+        } else if (menu === "settings") {
         } else if (menu === "statistics") {
-
+        } else if (menu === "tower") {
+        } else if (menu === "none") {
+            console.log("Closed menu!");
         } else {
-            console.error("Not a valid menu!")
+            console.error("Not a valid menu!");
         }
     }
-    updateSettings
 }

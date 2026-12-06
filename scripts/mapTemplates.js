@@ -76,11 +76,15 @@ const grasslandMap = {
 };
 
 // These are the options for difficulties that will be presented to the user when starting a game
-const defualtOptions = {
-    normalMode: {
-        mode: "Normal",
+const defualtModes = {
+    normal: {
+        
         waves: 25,
     },
+
+
+    // Future Difficulties (later)
+    /*
     hardMode: {
         mode: "Hard",
         waves: 30,
@@ -89,6 +93,11 @@ const defualtOptions = {
         mode: "Insane",
         waves: 40,
     }
+    nightmareMode: {
+        mode: "Nightmare",
+        waves: 45,
+    }
+    */
 }
 
 const maps = {
@@ -99,6 +108,7 @@ const maps = {
         pathAmt: 2,
         pathType: "split",
         pathWidth: 80,
+        difficultyOptions: defualtModes,
         start: [
             // P1 start
             {
@@ -157,6 +167,7 @@ const maps = {
     },
 
     cemeterySeasonP1: {
+        difficultyOptions: defualtModes,
         start: {
             x: 400,
             y: 2120,
@@ -204,4 +215,9 @@ const maps = {
         },
     },
 };
+
+// init the difficulties (reorder this later)
+
+maps.grassland.difficultyOptions = defualtModes;
+maps.spookyGrassland.difficultyOptions = defualtModes;
 export default maps;
