@@ -78,11 +78,8 @@ const grasslandMap = {
 // These are the options for difficulties that will be presented to the user when starting a game
 const defualtModes = {
     normal: {
-        
         waves: 25,
     },
-
-
     // Future Difficulties (later)
     /*
     hardMode: {
@@ -104,6 +101,7 @@ const maps = {
     grassland: grasslandMap,
     spookyGrassland: grasslandMap,
 
+    // Prob going to implement this next week sincw
     cemeterySeason: {
         pathAmt: 2,
         pathType: "split",

@@ -84,11 +84,12 @@ export default class Game {
 
         // map.difficultyOptions is an object and i need to iterate through the n
 
-        this.difficulties = Object.keys(map.difficultyOptions)
-        this.difficultyVotes = Array(this.difficulties.length).fill(0);
-        this.currentVoteIndex = null;
-        
+        this.difficulties = Object.keys(map.difficultyOptions);
 
+        // this is going to be like [0,0,1] if the user voted for the last difficulty in the respective ingame menu.
+        this.difficultyVotes = Array(this.difficulties.length).fill(0);
+        this.currentVoteIndex = null;    
+    
         
 
         // Ok, Brainstorm, what should the wave manager be able to do in the game class?
@@ -198,7 +199,7 @@ export default class Game {
 
         // update the timer for the intermission 
         if (this.state === "choosingDiff") {
-            this.renderer.updateMenu("difficultySelection", {difficulties: this.difficulties, votes: this.votes})
+            this.renderer.updateMenu("difficultySelection", {difficulties: this.difficulties, votes: this.difficultyVotes})
         }
 
 
@@ -301,7 +302,7 @@ export default class Game {
             }
         }
 
-        // Handles death of enemies
+        // Handles death of enemies 
         for (let i = this.currentEnemies.length - 1; i >= 0; i--) {
             if (this.currentEnemies[i].health <= 0) {
                 this.currentEnemies.splice(i, 1);
@@ -309,7 +310,6 @@ export default class Game {
             }
         }
         if (this.currentEnemies.length === 0) {
-            console.log("No enemies");
             this.enemyCanvas
                 .getContext("2d")
                 .clearRect(
@@ -624,11 +624,9 @@ export default class Game {
             this.renderer.updateSelectedTower(
                 this.selectedTower,
                 this.cursorPos,
-                
                 this.zoom,
             );
         } else {
-            console.log("No selected tower");
             this.renderer.clear(
                 this.renderer.selectedTowerCtx,
                 this.renderer.selectedTowerCanvas,
@@ -637,6 +635,7 @@ export default class Game {
         }
 
         // Render Additional Text switch these to the renderer class
+        // Probably will do that also next week
         this.drawMiscText();
 
         // Updates the enemies every frame unless there are no enemies to optimize performance
@@ -698,12 +697,7 @@ export default class Game {
                 this.zoom,
             );
         }
-        if (this.state === "choosingDiff") {
-            this.renderer.updateDifficultySelectionMenu(
-                this.equippedTowers,
-                this.equippedPerks,
-            );
-        }
+
     }
 
     // Queues enemies for the specific round

@@ -105,14 +105,16 @@ const equippedTowers = {
 }; // Array to hold equipped towers
 const equippedPerks = []; // Array to hold equipped perks
 let currentGame = null;
-let currentMenu = "main"; // Possible values: "main", "towers", "perks", "settings"
+let currentMenu = "none";
 const canvas = hudCanvas; // The topmost canvas receives HUD, slot, and map clicks
 
 // Main Game Loop (VERY IMPORTANT)
-
+//  
 function gameLoop(timestamp) {
-    while (currentGame.state === "choosingDiff") {
-        
+    // one update before going into the difficulties
+    currentGame.gameTick(timestamp);
+    currentGame.updateScreen();
+    if (currentGame.state === "choosingDiff") {
     }
     // Updates the game values
     // Basically is one game tick (without drawing)

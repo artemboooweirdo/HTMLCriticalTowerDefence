@@ -1,3 +1,9 @@
+// Remember that the canvases a
+
+
+
+
+
 export default class GameRenderer {
     constructor(
         enemyCanvas,
@@ -171,26 +177,34 @@ export default class GameRenderer {
     }
 
     // this method might be replaced with an updateMenu method that will handle the menu changes in the actual game.
-    updateDifficultySelectionMenu(difficulties) {
+    updateDifficultySelectionMenu(difficulties, votes) {
         // Things shouldnt overflow so thats good
         const numOfDiffs = difficulties.length;
         let counter = 0;
-        difficulties.forEach((difficulty) => {
-            this.hudCtx.fillStyle = "rgba(0, 150, 0, 1)";
-            this.hudCtx.fillRect(
-                50 + counter * 100 - (numOfDiffs * 100) / 2,
+        difficulties.forEach((difficulty, index) => {
+            this.menuCtx.fillStyle = "rgba(0, 150, 0, 1)";
+            this.menuCtx.fillRect(
+                // middle - 50 * amt of diffs
+                this.menuCanvas.width / 2 - (50 * numOfDiffs),
                 150,
                 100,
                 200,
             );
-            this.hudCtx.fillStyle = "rgba(255, 255, 255, 1)";
-            this.hudCtx.font = "20px UIFont";
-            this.hudCtx.fillText(
+            this.menuCtx.fillStyle = "rgba(255, 255, 255, 1)";
+            this.menuCtx.font = "20px UIFont";
+            // 
+            this.menuCtx.fillText(
                 difficulty,
-                100 + counter * 100 - (numOfDiffs * 100) / 2,
-                150,
-                100,
+                this.menuCanvas.width / 2 - (50 * numOfDiffs) + 1,
+                170,
             );
+            this.menuCtx.font = "50px UIFont";
+            // This should work
+            this.menuCtx.fillText(
+                votes[index],
+                this.menuCanvas.width / 2 - (50 * numOfDiffs) + 1 + 35,
+                350,
+            )
             // Set up for the next diff box cause why not
             counter++;
         });
@@ -277,12 +291,13 @@ export default class GameRenderer {
 
     updateMenu(menu, data) {
         
-        this.hudCtx.clearRect(0,0,this.hudCanvas.width, this.hudCanvas.h)
+        // Clears current menu
+        this.menuCtx.clearRect(0, 0,this.menuCanvas.width, this.menuCanvas.height);
         // Menu should be a string while data should be of type object.
         // Example: ("difficultySelection", { difficultymenu: {difficulties: [normal], votes: [1]}}, towerMenu: {damage: 4, atkSpd: 0.3, range: 19, level: })
         if (menu === "difficultySelection") {
             // Only one important menu which is the difficulty selection menu
-            this.updateDifficultySelectionMenu(data.difficulty)
+            this.updateDifficultySelectionMenu(data.difficulties, data.votes);
         } else if (menu === "settings") {
         } else if (menu === "statistics") {
         } else if (menu === "tower") {
