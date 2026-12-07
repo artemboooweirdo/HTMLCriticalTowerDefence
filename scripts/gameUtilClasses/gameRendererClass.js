@@ -1,4 +1,5 @@
-// Remember that the canvases a
+// Remember that the canvases are fixed in terms of width and height
+// Also, keep in mind that the canvases are layered
 
 
 
