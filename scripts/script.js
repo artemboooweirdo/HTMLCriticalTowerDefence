@@ -424,6 +424,9 @@ canvas.addEventListener("click", () => {
         if (towerId) {
             currentGame.placingTowerStart(new Blaster(0,0,[""]));
         }
+
+    } else if (currentGame.cursorPos.x < 650 && currentGame.cursorPos.x > 550 && currentGame.cursorPos.y > 150 && currentGame.cursorPos.y < 350) {
+        // this condition is slightly hardcoded because i am too lazy lol
     } else {
         currentGame.placingTowerEnd();
     }

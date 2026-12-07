@@ -1,6 +1,6 @@
 // Remember that the canvases are fixed in terms of width and height
 // Also, keep in mind that the canvases are layered
-
+// One hour to go so ima work on adding an input handler for the difficulty buttons
 
 
 
