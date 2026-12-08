@@ -62,7 +62,9 @@ const playerInfoContainer = document.getElementById("playerInfoContainer");
 const sideContainer = document.getElementById("sideContainer");
 
 const equipmentButton = document.getElementById("equipmentButton");
-const equipmentMenuContainer = document.getElementById("equipmentMenuContainer");
+const equipmentMenuContainer = document.getElementById(
+    "equipmentMenuContainer",
+);
 const equipmentCloseButton = document.getElementById("equipmentCloseButton");
 
 // Test for fitting text into tower thingys
@@ -106,10 +108,10 @@ const equippedTowers = {
 const equippedPerks = []; // Array to hold equipped perks
 let currentGame = null;
 let currentMenu = "none";
-const canvas = hudCanvas; // The topmost canvas receives HUD, slot, and map clicks
+const canvas = document.getElementById("menuCanvas"); // The topmost canvas receives HUD, slot, and map clicks
 
 // Main Game Loop (VERY IMPORTANT)
-//  
+//
 function gameLoop(timestamp) {
     // one update before going into the difficulties
     currentGame.gameTick(timestamp);
@@ -119,7 +121,7 @@ function gameLoop(timestamp) {
     // Updates the game values
     // Basically is one game tick (without drawing)
     // Update is not causing the low framerate
-    // 
+    //
     currentGame.gameTick(timestamp);
 
     currentGame.updateScreen();
@@ -192,7 +194,7 @@ document.addEventListener("keydown", (e) => {
         } else {
             currentGame.zoom = 2;
         }
-        currentGame.alert(`Zoom: ${currentGame.zoom}x`)
+        currentGame.alert(`Zoom: ${currentGame.zoom}x`);
         currentGame.renderer.updateBg(
             currentGame.restrictedAreas,
             false,
@@ -203,7 +205,12 @@ document.addEventListener("keydown", (e) => {
     }
     console.log(e.key);
     currentGame.updateScreen();
-    currentGame.renderer.updateTowers(currentGame.towers, currentGame.zoom, currentGame.xOffset, currentGame.yOffset);
+    currentGame.renderer.updateTowers(
+        currentGame.towers,
+        currentGame.zoom,
+        currentGame.xOffset,
+        currentGame.yOffset,
+    );
 });
 
 document.addEventListener("keyup", (e) => {
@@ -268,12 +275,7 @@ mapButtons.forEach((button) => {
                 currentGame.queueEnemies(enemyLayouts.cemeterySeasonEnemies);
             }
             currentGame.updateScreen();
-            
-            // Change these to run after the player chooses the difficulty
-            // here
-            currentGame.spawnEnemiesForRound(0);
-            currentGame.roundTimes[0].start();
-            // here
+
             requestAnimationFrame(gameLoop);
         };
     });
@@ -309,7 +311,6 @@ equipmentButton.addEventListener("click", () => {
 equipmentCloseButton.addEventListener("click", () => {
     hidert(equipmentMenuContainer);
 });
-
 
 // Tower Equipment Logic here \/
 const towerButtons = document.querySelectorAll(".towerItem");
@@ -403,8 +404,6 @@ towerButtons.forEach((towerButton) => {
     });
 });
 
-
-
 canvas.addEventListener("click", () => {
     if (!currentGame) {
         console.log("Game not started. Click 'Start Game' first.");
@@ -412,21 +411,26 @@ canvas.addEventListener("click", () => {
     }
     console.log("click detected");
     if (
-        currentGame.cursorPos.x > 10 * 1 / currentGame.zoom &&
-        currentGame.cursorPos.x < 60 * 1 / currentGame.zoom &&
-        currentGame.cursorPos.y > 660 * 1 / currentGame.zoom &&
-        currentGame.cursorPos.y < 710 * 1 / currentGame.zoom
+        currentGame.cursorPos.x > 10 / currentGame.zoom &&
+        currentGame.cursorPos.x < 60 / currentGame.zoom &&
+        currentGame.cursorPos.y > 660 / currentGame.zoom &&
+        currentGame.cursorPos.y < 710 / currentGame.zoom
     ) {
         // Clicked on the first tower slot
         console.log("Clicked on tower slot 0");
         const towerId = currentGame.equippedTowers[0];
         console.log(`Tower ID in slot 0: ${towerId}`);
         if (towerId) {
-            currentGame.placingTowerStart(new Blaster(0,0,[""]));
+            currentGame.placingTowerStart(new Blaster(0, 0, [""]));
         }
-
-    } else if (currentGame.cursorPos.x < 650 && currentGame.cursorPos.x > 550 && currentGame.cursorPos.y > 150 && currentGame.cursorPos.y < 350) {
-        // this condition is slightly hardcoded because i am too lazy lol
+    } else if (
+        currentGame.cursorPos.x < 650 / currentGame.zoom &&
+        currentGame.cursorPos.x > 550 / currentGame.zoom &&
+        currentGame.cursorPos.y > 150 / currentGame.zoom &&
+        currentGame.cursorPos.y < 350 / currentGame.zoom
+    ) {
+        //
+        currentGame.selectNormalDiff();
     } else {
         currentGame.placingTowerEnd();
     }

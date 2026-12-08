@@ -1,7 +1,7 @@
 # HTMLCriticalTowerDefence
 Based on Critical Tower Defence by Jiratthee
 # How It Works
-This HTML game is in a "sandbox" phase and to play this sandbox, you load the page and you can see how the tower defence works right now. This is a "game" where you can place towers and watch them deal with the preset waves of enemies. There is a menu on the left which you can use to change the color of the projectiles. This week, I transfered almost all of the rendering to the gameRenderer Class. Also, I added infrastructure for future mechanics for the game such as difficulty selection
+This HTML game is in a "sandbox" phase and to play this sandbox, you load the page and you can see how the tower defence works right now. This is a "game" where you can place towers and watch them deal with the preset waves of enemies. There is a menu on the right which you can use to change the color of the projectiles. This week, I transfered all of the rendering to my game renderer class and I also added a way to select the difficulty before starting the game! (There is only one difficulty lol)
 # A reviever should know
 This game has many bugs because they are extremely difficult to fix and also the Equipping towers menu (noted by equipment) lets users equip towers but the game makes you start with just a blaster because I need to make stats for the other towers. (this is all pain)
 # Inspiration

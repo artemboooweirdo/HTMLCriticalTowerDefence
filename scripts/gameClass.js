@@ -129,7 +129,7 @@ export default class Game {
         this.dxOffset = 0;
         this.dyOffset = 0;
 
-        this.alertMsg = "Welcome to the game!";
+        this.alertMsg = "Choose A Difficulty";
         this.alertAlpha = 1;
 
         this.glow = "#ff0000";
@@ -746,5 +746,28 @@ export default class Game {
         console.log(`Alert: ${message}`);
         this.alertMsg = message;
         this.alertAlpha = 1;
+    }
+    selectNormalDiff() {
+        if (this.state === "choosingDiff") {
+            this.state = "playing";
+            this.currentVoteIndex = this.difficulties.indexOf("normal");
+            if (this.difficultyVotes[this.currentVoteIndex] !== 1) {
+                this.difficultyVotes[this.currentVoteIndex]++;
+            }
+            this.renderer.updateMenu("difficultySelection", {difficulties: this.difficulties, votes: this.difficultyVotes})
+            this.alert("Normal difficulty selected! Game starting in 3 seconds...");
+            // Start game 3 secs after voting
+            setTimeout(() => {
+                this.state = "playing";
+            // here
+                this.spawnEnemiesForRound(0);
+                this.roundTimes[0].start();
+                
+                this.renderer.updateMenu("none", {})
+            }, 3000);
+        } else {
+            console.log("You have already selected a difficulty and this menu should not be shown");
+            return;
+        }
     }
 }
