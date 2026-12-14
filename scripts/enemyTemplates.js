@@ -271,14 +271,14 @@ const templates = {
     type: "#a90000",
     resistance: 0,
     isHidden: false,
-    ability: {
+    abilities: [{
       cooldown: 10,
       type: "stun",
       method: "single",
       // How long it takes the enemy to do that attack.
       stopDuration: 1,
       duration: 1,
-    }
+    }]
   },
   dummymancerBoss: {
     name: "Dummymancer Boss",
@@ -288,14 +288,14 @@ const templates = {
     resistance: 0,
     isHidden: false,
     // summons enemies
-    summon: {
+    abilities: [{
       spawn: [
         {name: "feebleBoss", health: 75},
         {name: "feebleBoss", health: 75},
         {name: "rusher", health: 17},
         {name: "slow", health: 20},
       ]
-    }
+    }]
   },
   lightningAlpha: {
     name: "Lightning Alpha",
@@ -306,14 +306,14 @@ const templates = {
     isHidden: false,
     // Percentage immunity (does damage no effects)
     immulities: {electric: 100},
-    ability: {
+    abilities: [{
       cooldown: 5,
       type: "stun",
       method: "aoe",
       target: "self",
       stopDuration: 0,
       duration: 4,
-    },
+    }],
   },
   volt: {
     name: "Volt",
@@ -324,22 +324,53 @@ const templates = {
     isHidden: false,
     // Percentage immunity (does damage no effects)
     immulities: {electric: 100, freeze: 100},
-    ability: {
+    abilities: [{
+      name: "Electric Strike",
       cooldown: 20,
+      amount: 2,
       type: "stun",
-      method: "aoe",
+      method: "single",
       target: "highLevel",
       stopDuration: 3,
       duration: 12,
+    },
+    {
+      name: "High Voltage",
+      cooldown: 30,
+      type: "stun",
+      method: "aoe",
+      aoeRadius: 50,
+      target: "tower",
+      stopDuration: 5,
+      duration: 10,
     }
+  ]
   },
   superDummy: {
     name: "Super Dummy",
-    health: 65000,
+    health: 60000,
     speed: 1,
     type: "#bbbbbb",
     resistance: 0,
     isHidden: false,
+    immunities: {freeze: 100, elemental: 20},
+    // Code these in later im to tired for this
+    abilities: [{
+      name: "Elemental Shift"
+    },
+    {
+      name: "Smash",
+    },
+    {
+      name: "Elemental Call"
+    },
+    {
+      name: "Fireballs"
+    },
+    {
+      name: "Electrified"
+    }
+  ]
   },
   sturdy: {
     name: "sturdy",
