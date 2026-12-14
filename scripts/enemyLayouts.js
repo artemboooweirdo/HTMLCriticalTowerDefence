@@ -181,6 +181,11 @@ const enemyLayouts = {
       new waveTimer(35), //   |
       new waveTimer(35), // Wave 9
     ]
+  },
+  hardEnemies: {
+    enemies: {
+      new Enemy(templates.)
+    }
   }
 };
 export default enemyLayouts;
