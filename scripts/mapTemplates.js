@@ -81,11 +81,10 @@ const defualtModes = {
         waves: 25,
     },
     // Future Difficulties (later)
-    /*
-    hardMode: {
-        mode: "Hard",
+    hard: {
         waves: 30,
     },
+        /*
     insaneMode: {
         mode: "Insane",
         waves: 40,

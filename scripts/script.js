@@ -269,11 +269,6 @@ mapButtons.forEach((button) => {
                 0,
                 0,
             );
-            if (mapId !== "cemeterySeason") {
-                currentGame.queueEnemies(enemyLayouts.normalEnemies);
-            } else {
-                currentGame.queueEnemies(enemyLayouts.cemeterySeasonEnemies);
-            }
             currentGame.updateScreen();
 
             requestAnimationFrame(gameLoop);
@@ -424,14 +419,23 @@ canvas.addEventListener("click", () => {
             currentGame.placingTowerStart(new Blaster(0, 0, [""]));
         }
     } else if (
-        currentGame.cursorPos.x < 650 / currentGame.zoom &&
-        currentGame.cursorPos.x > 550 / currentGame.zoom &&
+        currentGame.cursorPos.x < 595 / currentGame.zoom &&
+        currentGame.cursorPos.x > 495 / currentGame.zoom &&
         currentGame.cursorPos.y > 150 / currentGame.zoom &&
         currentGame.cursorPos.y < 350 / currentGame.zoom
     ) {
         //
         currentGame.selectNormalDiff();
-    } else {
+    } else if (
+        currentGame.cursorPos.x < 705 / currentGame.zoom &&
+        currentGame.cursorPos.x > 605 / currentGame.zoom &&
+        currentGame.cursorPos.y > 150 / currentGame.zoom &&
+        currentGame.cursorPos.y < 350 / currentGame.zoom)
+        {
+        currentGame.selectHardDiff();
+
+    } else
+         {
         currentGame.placingTowerEnd();
     }
 });

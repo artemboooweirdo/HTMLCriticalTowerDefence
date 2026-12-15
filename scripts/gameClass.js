@@ -8,6 +8,7 @@ import projectileTemplates from "./projectileTemplates.js";
 import GameRenderer from "./gameUtilClasses/gameRendererClass.js";
 import WaveManager from "./gameUtilClasses/waveManagerClass.js";
 import waveTimer from "./gameUtilClasses/waveTimerClass.js";
+import enemyLayouts from "./enemyLayouts.js";
 
 let idCounter = 0;
 
@@ -75,8 +76,7 @@ export default class Game {
 
         this.currentMenu = "difficultySelection";
 
-
-        // all of the stuff that relates to the diff selection 
+        // all of the stuff that relates to the diff selection
         // using wave timer because i am very lazy :D
 
         this.intermissionTimer = new waveTimer(20);
@@ -88,9 +88,7 @@ export default class Game {
 
         // this is going to be like [0,0,1] if the user voted for the last difficulty in the respective ingame menu.
         this.difficultyVotes = Array(this.difficulties.length).fill(0);
-        this.currentVoteIndex = null;    
-    
-        
+        this.currentVoteIndex = null;
 
         // Ok, Brainstorm, what should the wave manager be able to do in the game class?
 
@@ -190,6 +188,13 @@ export default class Game {
         const timer = this.roundTimes[this.round];
         // If the timer dosent exist, all the waves are over.
         if (!timer) {
+            if (this.state === "choosingDiff") {
+                this.renderer.updateMenu("difficultySelection", {
+                    difficulties: this.difficulties,
+                    votes: this.difficultyVotes,
+                });
+                return;
+            }
             if (!this.gameComplete) {
                 this.gameComplete = true;
                 console.log("All waves complete");
@@ -197,12 +202,13 @@ export default class Game {
             return;
         }
 
-        // update the timer for the intermission 
+        // update the timer for the intermission
         if (this.state === "choosingDiff") {
-            this.renderer.updateMenu("difficultySelection", {difficulties: this.difficulties, votes: this.difficultyVotes})
+            this.renderer.updateMenu("difficultySelection", {
+                difficulties: this.difficulties,
+                votes: this.difficultyVotes,
+            });
         }
-
-
 
         // Update the timer and check if the round is over
         timer.update();
@@ -302,7 +308,7 @@ export default class Game {
             }
         }
 
-        // Handles death of enemies 
+        // Handles death of enemies
         for (let i = this.currentEnemies.length - 1; i >= 0; i--) {
             if (this.currentEnemies[i].health <= 0) {
                 this.currentEnemies.splice(i, 1);
@@ -346,154 +352,30 @@ export default class Game {
                     `deleted enemy at ${i} it had ${this.currentEnemies[i].health} hp`,
                 );
                 console.log(`you now have ${this.baseHp} hp left`);
-                this.drawHud();
+                this.updateScreen();
                 this.currentEnemies.splice(i, 1);
             }
         }
     }
-    // Clears canvas
-    clearCanvas() {
-        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-        this.ctx.clearRect(
-            0,
-            0,
-            this.enemyCanvas.width,
-            this.enemyCanvas.height,
-        );
-        this.ctx.scale(this.zoom, this.zoom);
-    }
-    // Draws the bg image (1st layer)
-    drawBGImage() {
-        this.bgCtx.setTransform(1, 0, 0, 1, 0, 0);
-        this.bgCtx.clearRect(0, 0, this.bgCanvas.width, this.bgCanvas.height);
-        this.bgCtx.scale(this.zoom, this.zoom);
-        this.bgCtx.drawImage(
-            this.bgImage,
-            0 + this.xOffset,
-            0 + this.yOffset,
-            this.bgImage.width,
-            this.bgImage.height,
-        );
-    }
-    // Draws all enemies
-    drawEnemies() {
-        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-        this.ctx.clearRect(
-            0,
-            0,
-            this.enemyCanvas.width,
-            this.enemyCanvas.height,
-        );
-        this.ctx.scale(this.zoom, this.zoom);
-        this.currentEnemies.forEach((enemy) => {
-            this.ctx.fillStyle = enemy.type;
-            this.ctx.fillRect(
-                enemy.xPos - 20 + this.xOffset,
-                enemy.yPos - 20 + this.yOffset,
-                40,
-                40,
-            );
-            this.ctx.font = `${15}px UIFont`;
-            this.ctx.lineWidth = 1;
-            this.ctx.strokeText(
-                enemy.health,
-                enemy.xPos - 10 + this.xOffset,
-                enemy.yPos - 10 + this.yOffset,
-            );
-            this.ctx.fillStyle = "#0000ff";
-            this.ctx.fillText(
-                enemy.health,
-                enemy.xPos - 10 + this.xOffset,
-                enemy.yPos - 10 + this.yOffset,
-            );
-        });
-    }
-    // Draws all placed towers
-    drawPlacedTowers() {
-        this.towerCtx.setTransform(1, 0, 0, 1, 0, 0);
-        this.towerCtx.clearRect(
-            0,
-            0,
-            this.towerCanvas.width,
-            this.towerCanvas.height,
-        );
-        this.towerCtx.scale(this.zoom, this.zoom);
-        this.towers.forEach((tower) => {
-            this.towerCtx.fillStyle = "#000000";
-            this.towerCtx.fillRect(
-                tower.xPos - 10 + this.xOffset,
-                tower.yPos - 10 + this.yOffset,
-                20,
-                20,
-            );
-            this.towerCtx.strokeStyle = "#ffffff";
-            this.towerCtx.lineWidth = 2;
-            this.towerCtx.strokeRect(
-                tower.xPos - 10 + this.xOffset,
-                tower.yPos - 10 + this.yOffset,
-                20,
-                20,
-            );
-        });
-    }
-    drawSelectedTower() {
-        // And its range
-        if (this.selectedTower) {
-            this.towerCtx.setTransform(1, 0, 0, 1, 0, 0);
-            this.towerCtx.clearRect(
-                0,
-                0,
-                this.towerCanvas.width,
-                this.towerCanvas.height,
-            );
-            this.drawPlacedTowers();
-            this.towerCtx.beginPath();
-            this.towerCtx.arc(
-                this.cursorPos.x,
-                this.cursorPos.y,
-                this.selectedTower.range +
-                    (this.selectedTower.range * this.selectedTower.rangeBuff) /
-                        100,
-                0,
-                2 * Math.PI,
-            );
-            this.towerCtx.strokeStyle = "#000000";
-            this.towerCtx.lineWidth = 2;
-            this.towerCtx.stroke();
-            this.towerCtx.fillStyle = "rgba(11, 113, 223, 0.64)";
-            this.towerCtx.fill();
-            // And its Size
-            this.towerCtx.fillStyle = "rgba(255, 40, 40, 0.64)";
-            this.towerCtx.fillRect(
-                this.cursorPos.x - this.selectedTower.placementSize * 50,
-                this.cursorPos.y - this.selectedTower.placementSize * 50,
-                this.selectedTower.placementSize * 100,
-                this.selectedTower.placementSize * 100,
-            );
-            // Draw all other sizes
-            // this.towerCtx.fillStyle = "rgba(255, 40, 40, 0.64)";
-            // this.towers.forEach((tower) => {
-            //     this.towerCtx.fillRect(
-            //         tower.xPos - tower.placementSize * 50 + this.xOffset,
-            //         tower.yPos - tower.placementSize * 50 + this.yOffset,
-            //         tower.placementSize * 100,
-            //         tower.placementSize * 100,
-            //     );
-            // });
 
-            //Draw Selected Tower
-            if (this.selectedTower) {
-                this.towerCtx.fillStyle = "#000000";
-                this.towerCtx.fillRect(
-                    this.cursorPos.x - 10,
-                    this.cursorPos.y - 10,
-                    20,
-                    20,
+    // For rendering
+
+    drawEquippedTowers() {
+        this.hudCtx.fillStyle = "#000000";
+        for (let i = 0; i < 6; i++) {
+            this.hudCtx.fillRect(10 + i * 55, 660, 50, 50);
+            if (this.towerSprites[i]) {
+                this.hudCtx.drawImage(
+                    this.towerSprites[i],
+                    10 + i * 55,
+                    660,
+                    40,
+                    40,
                 );
             }
         }
     }
-    // Draw all UI after this (stuff that dosent change pos)
+
     drawHpBar() {
         this.hudCtx.fillStyle = "#000000";
         this.hudCtx.fillRect(298, 0, 404, 40);
@@ -501,6 +383,7 @@ export default class Game {
         this.hudCtx.strokeStyle = "#000000";
         this.hudCtx.fillRect(300, 2, this.baseHp * 4, 36);
     }
+
     drawMiscText() {
         this.hudCtx.setTransform(1, 0, 0, 1, 0, 0);
         this.hudCtx.clearRect(
@@ -528,82 +411,6 @@ export default class Game {
             this.alertMsg = "You Win!";
         }
         this.renderer.updateTimeLeft(timeLeft);
-    }
-    drawHud() {
-        this.hudCtx.setTransform(1, 0, 0, 1, 0, 0);
-        this.hudCtx.clearRect(
-            0,
-            0,
-            this.hudCanvas.width,
-            this.hudCanvas.height,
-        );
-        this.drawHpBar();
-        this.drawMiscText();
-        this.drawEquippedTowers();
-        this.drawAlert();
-    }
-    drawProjectiles() {
-        this.renderer.clear(
-            this.projectileCtx,
-            this.projectileCanvas,
-            this.zoom,
-        );
-        // Removing projectiles here so that i dont have to use foreach
-        for (let i = this.projectiles.length - 1; i >= 0; i--) {
-            if (this.projectiles[i].removal) {
-                this.projectiles.splice(i, 1);
-            }
-        }
-
-        this.projectiles.forEach((projectile) => {
-            //Saves the current state of the canvas
-            this.projectileCtx.save();
-            this.projectileCtx.translate(
-                projectile.xPos + this.xOffset,
-                projectile.yPos + this.yOffset,
-            );
-
-            this.projectileCtx.rotate(projectile.rotation);
-
-            if (projectile.type === "rect") {
-                this.projectileCtx.fillStyle = this.glow;
-                this.projectileCtx.fillRect(
-                    -projectile.width / 2,
-                    -projectile.height / 2,
-                    projectile.width / 2,
-                    projectile.height / 2,
-                );
-            } else if (projectile.type === "circle") {
-                this.projectileCtx.fillStyle = this.glow;
-                this.projectileCtx.beginPath();
-                this.projectileCtx.arc(0, 0, projectile.radius, 0, 2 * Math.PI);
-                this.projectileCtx.fill();
-            }
-            this.projectileCtx.restore();
-        });
-    }
-    drawAlert() {
-        if (this.alertMsg) {
-            this.ctx.font = "50px UIFont";
-            this.ctx.fillStyle = `rgba(0, 0, 0, ${this.alertAlpha})`;
-            this.ctx.fillText(this.alertMsg, 0, 670);
-        }
-    }
-    // Draw the equipped towers
-    drawEquippedTowers() {
-        this.hudCtx.fillStyle = "#000000";
-        for (let i = 0; i < 6; i++) {
-            this.hudCtx.fillRect(10 + i * 55, 660, 50, 50);
-            if (this.towerSprites[i]) {
-                this.hudCtx.drawImage(
-                    this.towerSprites[i],
-                    10 + i * 55,
-                    660,
-                    40,
-                    40,
-                );
-            }
-        }
     }
     updateScreen() {
         // Checks for camera movement and updates the bg
@@ -697,9 +504,9 @@ export default class Game {
                 this.zoom,
             );
         }
-
     }
 
+    // Enemy Management functions
     // Queues enemies for the specific round
     queueEnemies(enemies) {
         this.queuedEnemies.push(...enemies.enemies);
@@ -749,25 +556,86 @@ export default class Game {
     }
     selectNormalDiff() {
         if (this.state === "choosingDiff") {
+            this.queuedEnemies = enemyLayouts.normalEnemies.enemies;
+            this.roundTimes = enemyLayouts.normalEnemies.roundTimes;
             this.state = "playing";
             this.currentVoteIndex = this.difficulties.indexOf("normal");
             if (this.difficultyVotes[this.currentVoteIndex] !== 1) {
                 this.difficultyVotes[this.currentVoteIndex]++;
             }
-            this.renderer.updateMenu("difficultySelection", {difficulties: this.difficulties, votes: this.difficultyVotes})
-            this.alert("Normal difficulty selected! Game starting in 3 seconds...");
+            this.renderer.updateMenu("difficultySelection", {
+                difficulties: this.difficulties,
+                votes: this.difficultyVotes,
+            });
+            this.alert(
+                "Normal difficulty selected! Game starting in 3 seconds...",
+            );
             // Start game 3 secs after voting
             setTimeout(() => {
                 this.state = "playing";
-            // here
+                this.setMap(this.queuedEnemies);
                 this.spawnEnemiesForRound(0);
                 this.roundTimes[0].start();
-                
-                this.renderer.updateMenu("none", {})
+
+                this.renderer.updateMenu("none", {});
             }, 3000);
         } else {
-            console.log("You have already selected a difficulty and this menu should not be shown");
+            console.log(
+                "You have already selected a difficulty and this menu should not be shown",
+            );
             return;
         }
+    }
+    selectHardDiff() {
+        if (this.state === "choosingDiff") {
+            this.state = "playing";
+            this.queuedEnemies = enemyLayouts.hardEnemies.enemies;
+            this.roundTimes = enemyLayouts.hardEnemies.roundTimes;
+            this.currentVoteIndex = this.difficulties.indexOf("hard");
+            if (this.difficultyVotes[this.currentVoteIndex] !== 1) {
+                this.difficultyVotes[this.currentVoteIndex]++;
+            }
+            this.renderer.updateMenu("difficultySelection", {
+                difficulties: this.difficulties,
+                votes: this.difficultyVotes,
+            });
+            this.alert(
+                "Hard difficulty selected! Game starting in 3 seconds...",
+            );
+            // Start game 3 secs after voting
+            setTimeout(() => {
+                this.state = "playing";
+                this.setMap(this.queuedEnemies);
+                this.spawnEnemiesForRound(0);
+                this.roundTimes[0].start();
+
+                this.renderer.updateMenu("none", {});
+            }, 3000);
+        } else {
+            console.log(
+                "You have already selected a difficulty and this menu should not be shown",
+            );
+            return;
+        }
+    }
+    setMap(enemies) {
+        enemies.forEach((enemy) => {
+            let enemyMap = this.map;
+            if (this.map.pathType === "split") {
+                const pathIndex = Math.floor(
+                    Math.random() * this.map.start.length,
+                );
+                enemyMap = {
+                    ...this.map,
+                    start: this.map.start[pathIndex],
+                    pathCoords: this.map.pathCoords[pathIndex],
+                    finish: this.map.finish[pathIndex],
+                };
+            }
+            enemy.setPath(enemyMap);
+        });
+    }
+    setEnemies(enemies) {
+        this.queuedEnemies = enemies;
     }
 }

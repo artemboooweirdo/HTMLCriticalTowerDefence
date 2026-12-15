@@ -3,17 +3,17 @@ export default class Enemy {
     // Map to go along from maps in ./mapTemplates.js
     // Deploy wave and time in the form of [round, timeAfterRoundStart]
 
-    constructor(template, map, deploy) {
+    constructor(template, deploy) {
         // Constructor variables (its a lot)
 
-        // Map and set the position to the map start
-        this.map = map;
-        this.targetIndex = 0; // of the pathcoords
-        this.targetLocationOld = map.start;
-        this.targetLocation = map.pathCoords[this.targetIndex];
-        this.finish = map.finish;
-        this.xPos = map.start.x;
-        this.yPos = map.start.y;
+        // init the map wars
+        this.map = null;
+        this.targetIndex = null; // of the pathcoords
+        this.targetLocationOld = null;
+        this.targetLocation = null;
+        this.finish = null;
+        this.xPos = null;
+        this.yPos = null;
 
         // Overshoot in the map (genuine pain)
         this.overshoot = 0;
@@ -42,7 +42,6 @@ export default class Enemy {
         this.animFrame = 0;
         // For now; replace with template.totalAnimFrames when I make the actual templates
         this.totalAnimFrames = 0;
-
     }
 
     setPath(map) {
@@ -54,7 +53,6 @@ export default class Enemy {
         this.xPos = map.start.x;
         this.yPos = map.start.y;
     }
-
 
     // 100 lines of code to NOT review :D
 
@@ -165,7 +163,7 @@ export default class Enemy {
         this.yPos = newY;
     }
 
-    draw(ctx, zoom, offsetX, offsetY) {
+    draw(ctx, offsetX, offsetY) {
         ctx.fillStyle = this.type;
         ctx.fillRect(
             this.xPos - 20 + offsetX,

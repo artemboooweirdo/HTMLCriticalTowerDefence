@@ -2,9 +2,6 @@
 // Also, keep in mind that the canvases are layered
 // One hour to go so ima work on adding an input handler for the difficulty buttons
 
-
-
-
 export default class GameRenderer {
     constructor(
         enemyCanvas,
@@ -181,37 +178,20 @@ export default class GameRenderer {
     updateDifficultySelectionMenu(difficulties, votes) {
         // Things shouldnt overflow so thats good
         const numOfDiffs = difficulties.length;
-        let counter = 0;
         difficulties.forEach((difficulty, index) => {
+            const x = this.menuCanvas.width / 2 - 50 * numOfDiffs + index * 110;
             this.menuCtx.fillStyle = "rgba(0, 150, 0, 1)";
-            this.menuCtx.fillRect(
-                // middle - 50 * amt of diffs
-                this.menuCanvas.width / 2 - (50 * numOfDiffs),
-                150,
-                100,
-                200,
-            );
+            this.menuCtx.fillRect(x, 150, 100, 200);
             this.menuCtx.fillStyle = "rgba(255, 255, 255, 1)";
             this.menuCtx.font = "20px UIFont";
-            // 
-            this.menuCtx.fillText(
-                difficulty,
-                this.menuCanvas.width / 2 - (50 * numOfDiffs) + 1,
-                170,
-            );
+            //
+            this.menuCtx.fillText(difficulty, x + 1, 170);
             this.menuCtx.font = "50px UIFont";
             // This should work
-            this.menuCtx.fillText(
-                votes[index],
-                this.menuCanvas.width / 2 - (50 * numOfDiffs) + 1 + 35,
-                350,
-            )
-            // Set up for the next diff box cause why not
-            counter++;
+            this.menuCtx.fillText(votes[index], x + 36, 350);
         });
     }
     updateHpBar(hp) {
-
         // Draws the HP bar
         this.hudCtx.clearRect(298, 0, 404, 40);
         this.hudCtx.fillStyle = "#000000";
@@ -241,35 +221,67 @@ export default class GameRenderer {
 
         // Prepares canvas for drawing tower
         this.selectedTowerCtx.setTransform(1, 0, 0, 1, 0, 0);
-        this.selectedTowerCtx.clearRect(0, 0, this.selectedTowerCanvas.width, this.selectedTowerCanvas.height);
+        this.selectedTowerCtx.clearRect(
+            0,
+            0,
+            this.selectedTowerCanvas.width,
+            this.selectedTowerCanvas.height,
+        );
         this.selectedTowerCtx.scale(zoom, zoom);
 
         // Draws the tower placement range
         this.selectedTowerCtx.beginPath();
         const cursorX = cursorPos.x;
         const cursorY = cursorPos.y;
-        this.selectedTowerCtx.arc(cursorX, cursorY, tower.range, 0, Math.PI * 2);
+        this.selectedTowerCtx.arc(
+            cursorX,
+            cursorY,
+            tower.range,
+            0,
+            Math.PI * 2,
+        );
         this.selectedTowerCtx.fillStyle = "rgba(0, 0, 255, 0.6)";
         this.selectedTowerCtx.fill();
         this.selectedTowerCtx.closePath();
 
         // Draws the tower placement range outline
         this.selectedTowerCtx.beginPath();
-        this.selectedTowerCtx.arc(cursorX, cursorY, tower.range, 0, Math.PI * 2);
+        this.selectedTowerCtx.arc(
+            cursorX,
+            cursorY,
+            tower.range,
+            0,
+            Math.PI * 2,
+        );
         this.selectedTowerCtx.strokeStyle = "rgba(0, 0, 0, 1)";
         this.selectedTowerCtx.stroke();
         this.selectedTowerCtx.closePath();
 
         // Placement hitbox
         this.selectedTowerCtx.fillStyle = "rgba(255, 0, 0, 0.2)";
-        this.selectedTowerCtx.fillRect(cursorX - tower.size / 2, cursorY - tower.size / 2, tower.size, tower.size);
+        this.selectedTowerCtx.fillRect(
+            cursorX - tower.size / 2,
+            cursorY - tower.size / 2,
+            tower.size,
+            tower.size,
+        );
 
         // Draw the tower itself
         this.selectedTowerCtx.fillStyle = tower.color;
-        this.selectedTowerCtx.fillRect(cursorX - tower.size / 10, cursorY - tower.size / 10, tower.size / 5, tower.size / 5);
+        this.selectedTowerCtx.fillRect(
+            cursorX - tower.size / 10,
+            cursorY - tower.size / 10,
+            tower.size / 5,
+            tower.size / 5,
+        );
     }
     updateAlert(alert, alpha) {
-        this.alertCtx.clearRect(0, 0, this.alertCanvas.width, this.alertCanvas.height);
+        this.alertCtx.clearRect(
+            0,
+            0,
+            this.alertCanvas.width,
+            this.alertCanvas.height,
+        );
         this.alertCtx.font = ` ${50}px UIFont`;
         this.alertCtx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
         this.alertCtx.fillText(alert, 0, 670);
@@ -277,12 +289,28 @@ export default class GameRenderer {
 
     // Draws the rande of the tower that is currently being hovered over
     drawHoveredRange(tower, offsetX, offsetY, zoom) {
-        this.selectedTowerCtx.clearRect(0, 0, this.selectedTowerCanvas.width, this.selectedTowerCanvas.height);
+        this.selectedTowerCtx.clearRect(
+            0,
+            0,
+            this.selectedTowerCanvas.width,
+            this.selectedTowerCanvas.height,
+        );
         this.selectedTowerCtx.setTransform(1, 0, 0, 1, 0, 0);
-        this.selectedTowerCtx.clearRect(0, 0, this.selectedTowerCanvas.width, this.selectedTowerCanvas.height);
+        this.selectedTowerCtx.clearRect(
+            0,
+            0,
+            this.selectedTowerCanvas.width,
+            this.selectedTowerCanvas.height,
+        );
         this.selectedTowerCtx.scale(zoom, zoom);
         this.selectedTowerCtx.beginPath();
-        this.selectedTowerCtx.arc(tower.xPos + offsetX, tower.yPos + offsetY, tower.range, 0, Math.PI * 2);
+        this.selectedTowerCtx.arc(
+            tower.xPos + offsetX,
+            tower.yPos + offsetY,
+            tower.range,
+            0,
+            Math.PI * 2,
+        );
         this.selectedTowerCtx.fillStyle = "rgba(0, 0, 255, 0.6)";
         this.selectedTowerCtx.fill();
         this.selectedTowerCtx.strokeStyle = "rgba(0, 0, 0, 1)";
@@ -291,9 +319,13 @@ export default class GameRenderer {
     }
 
     updateMenu(menu, data) {
-        
         // Clears current menu
-        this.menuCtx.clearRect(0, 0,this.menuCanvas.width, this.menuCanvas.height);
+        this.menuCtx.clearRect(
+            0,
+            0,
+            this.menuCanvas.width,
+            this.menuCanvas.height,
+        );
         // Menu should be a string while data should be of type object.
         // Example: ("difficultySelection", { difficultymenu: {difficulties: [normal], votes: [1]}}, towerMenu: {damage: 4, atkSpd: 0.3, range: 19, level: })
         if (menu === "difficultySelection") {
